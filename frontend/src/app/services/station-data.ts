@@ -20,4 +20,9 @@ export class StationData {
   getStation(id: any) {
     return this.http.get<any>(`${this.apiUrl}/stations/${id}`);
   }
+
+  reserveBike(bikeId: string) {
+    // the token is added automatically by the interceptor
+    return this.http.post<any>(`${this.apiUrl}/reservations`, { bike_id: bikeId });
+  }
 }
