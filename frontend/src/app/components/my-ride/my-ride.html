@@ -1,0 +1,38 @@
+<div class="container mt-4" style="max-width: 640px;">
+    <h1 class="mb-4">My ride</h1>
+  
+    @if (message()) {
+      <div class="alert alert-success">{{ message() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+  
+    @if (loading()) {
+      <p class="text-muted">Loading…</p>
+    } @else if (rental(); as r) {
+      <div class="card mb-4">
+        <div class="card-header fw-bold d-flex justify-content-between">
+          <span>Rental {{ r.rental_id }}</span>
+          <span class="badge text-bg-{{ r.status === 'reserved' ? 'warning' : 'success' }} text-capitalize">
+            {{ r.status }}
+          </span>
+        </div>
+        <div class="card-body">
+          <p class="mb-1">Bike: <strong>{{ r.bike_id }}</strong></p>
+          <p class="mb-3">From station: <strong>{{ r.start_station_id }}</strong></p>
+  
+          @if (r.status === 'reserved') {
+            <p class="fs-4 mb-3">Time left to unlock: <strong>{{ countdown() }}</strong></p>
+            <button class="btn btn-success me-2" (click)="unlock()">Unlock bike</button>
+            <button class="btn btn-outline-danger" (click)="cancel()">Cancel reservation</button>
+          } @else {
+            <p class="mb-0">Your ride is in progress — enjoy London! Returning the bike is coming next.</p>
+          }
+        </div>
+      </div>
+    } @else {
+      <p>You have no reservation or ride in progress.</p>
+      <a class="btn btn-success" routerLink="/stations">Find a bike</a>
+    }
+  </div>
