@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Auth } from './services/auth';
 
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -7,4 +8,11 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App { }
+export class App {
+  constructor(public auth: Auth, private router: Router) { }
+
+  logout() {
+    this.auth.logout();
+    this.router.navigate(['/']);
+  }
+}

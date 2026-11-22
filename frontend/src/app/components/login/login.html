@@ -1,0 +1,19 @@
+<div class="container mt-5" style="max-width: 420px;">
+    <h1 class="mb-4">Log in</h1>
+  
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+  
+    <form (submit)="$event.preventDefault(); login(email.value, password.value)">
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input #email type="email" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input #password type="password" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-success w-100">Log in</button>
+    </form>
+  </div>
