@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { forkJoin, map } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -19,5 +20,17 @@ export class RentalData {
 
   unlock(rentalId: string) {
     return this.http.post<any>(`${this.apiUrl}/rentals/${rentalId}/unlock`, {});
+  }
+
+  returnBike(rentalId: string, endStationId: string) {
+    return this.http.post<any>(`${this.apiUrl}/rentals/${rentalId}/return`,
+                               { end_station_id: endStationId });
+  }
+
+  // all stations for the return dropdown (the API allows max 100 per page, so load 2 pages)
+  getStationsForReturn() {
+    return forkJoin([1, 2].map(pn =>
+      this.http.get<any>(`${this.apiUrl}/stations?pn=${pn}&ps=100`)
+    )).pipe(map(pages => pages.flatMap(page => page.data)));
   }
 }
