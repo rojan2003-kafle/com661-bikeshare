@@ -14,6 +14,8 @@ export class MyRide {
   secondsLeft = signal(0);
   message = signal('');
   error = signal('');
+  stations = signal<any[]>([]);          // for the return dropdown
+  suggestions = signal<any[]>([]);       // nearby stations if the chosen one is full
   private timer: any;
 
   constructor(private rentalData: RentalData) { }
@@ -33,6 +35,10 @@ export class MyRide {
         this.loading.set(false);
         if (rental.status === 'reserved') {
           this.startCountdown(rental.seconds_left);
+        }
+        if (rental.status === 'active' && this.stations().length === 0) {
+          this.rentalData.getStationsForReturn()
+            .subscribe(list => this.stations.set(list));
         }
       },
       error: () => {                 // 404 = no reservation or ride
@@ -70,16 +76,29 @@ export class MyRide {
     this.runAction(this.rentalData.cancel(this.rental().rental_id));
   }
 
+  returnTo(stationId: string) {
+    if (!stationId) {
+      this.error.set('Please choose a station to return the bike to');
+      return;
+    }
+    this.runAction(this.rentalData.returnBike(this.rental().rental_id, stationId));
+  }
+
   private runAction(request: any) {
     this.message.set('');
     this.error.set('');
+    this.suggestions.set([]);
     clearInterval(this.timer);
     request.subscribe({
       next: (response: any) => {
-        this.message.set(response.message);
+        this.message.set(response.message);   // e.g. "Ride complete - 12 min, 2.4 km, £1.60"
         this.loadCurrent();
       },
-      error: (err: any) => this.error.set(err.error?.error || 'Something went wrong')
+      error: (err: any) => {
+        this.error.set(err.error?.error || 'Something went wrong');
+        // station full -> the API suggests the nearest stations with free docks
+        this.suggestions.set(err.error?.suggested_stations || []);
+      }
     });
   }
 }
