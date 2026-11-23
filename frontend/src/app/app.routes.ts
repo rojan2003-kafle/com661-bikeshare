@@ -4,11 +4,13 @@ import { Stations } from './components/stations/stations';
 import { Station } from './components/stations/station/station';
 import { Login } from './components/login/login';
 import { MyRide } from './components/my-ride/my-ride';
+import { StationMap } from './components/station-map/station-map';
 
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'stations', component: Stations },
   { path: 'stations/:id', component: Station },
+  { path: 'map', component: StationMap },
   { path: 'login', component: Login },
   { path: 'my-ride', component: MyRide }
 ];
