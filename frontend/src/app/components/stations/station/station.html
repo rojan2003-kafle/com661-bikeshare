@@ -7,8 +7,14 @@
   }
 
   @if (station(); as s) {
+    <!-- station details -->
     <div class="card mb-4">
-      <div class="card-header fw-bold">{{ s.name }}</div>
+      <div class="card-header fw-bold d-flex justify-content-between">
+        <span>{{ s.name }}</span>
+        @if (averageRating()) {
+          <span class="stars-display">{{ starText(averageRating()!) }} {{ averageRating() }}</span>
+        }
+      </div>
       <div class="card-body">
         <p class="mb-1">{{ s.address }}</p>
         <p class="mb-0">
@@ -19,12 +25,12 @@
       <div class="card-footer text-capitalize">Zone: {{ s.zone }}</div>
     </div>
 
+    <!-- bikes -->
     <h5>Bikes at this station</h5>
     @if (!auth.user()) {
       <p class="text-muted"><a routerLink="/login">Log in</a> to reserve a bike.</p>
     }
-
-    <ul class="list-group mb-4">
+    <ul class="list-group mb-5">
       @for (bike of s.available_bikes; track bike.bike_id) {
         <li class="list-group-item d-flex justify-content-between align-items-center">
           <span>
@@ -40,4 +46,66 @@
       }
     </ul>
   }
+
+  <!-- reviews -->
+  <h5>Reviews ({{ reviews().length }})</h5>
+
+  @if (reviewError()) {
+    <div class="alert alert-danger">{{ reviewError() }}</div>
+  }
+
+  @if (!auth.user()) {
+    <p class="text-muted"><a routerLink="/login">Log in</a> to write a review.</p>
+  } @else if (myReview()) {
+    <p class="text-muted">You have already reviewed this station.</p>
+  } @else {
+    <form class="card card-body mb-4" [formGroup]="reviewForm" (ngSubmit)="submitReview()">
+      <label class="form-label">Your rating</label>
+      <div class="mb-1">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <span class="star" [class.filled]="n <= (reviewForm.controls.stars.value || 0)"
+                (click)="setStars(n)">★</span>
+        }
+      </div>
+      @if (reviewForm.controls.stars.touched && reviewForm.controls.stars.invalid) {
+        <div class="text-danger small mb-2">Please choose between 1 and 5 stars.</div>
+      }
+
+      <label class="form-label mt-2">Your comment</label>
+      <textarea class="form-control" rows="3" formControlName="comment"
+                [class.is-invalid]="reviewForm.controls.comment.touched && reviewForm.controls.comment.invalid"></textarea>
+      <div class="d-flex justify-content-between small mt-1">
+        <span class="text-danger">
+          @if (reviewForm.controls.comment.touched) {
+            @if (reviewForm.controls.comment.errors?.['required']) { Please write a comment. }
+            @if (reviewForm.controls.comment.errors?.['minlength']) { The comment must be at least 3 characters. }
+            @if (reviewForm.controls.comment.errors?.['maxlength']) { The comment can be at most 500 characters. }
+          }
+        </span>
+        <span class="text-muted">{{ reviewForm.controls.comment.value?.length || 0 }}/500</span>
+      </div>
+
+      <button type="submit" class="btn btn-success mt-3 align-self-start">Post review</button>
+    </form>
+  }
+
+  <ul class="list-group mb-5">
+    @for (r of reviews(); track r._id) {
+      <li class="list-group-item">
+        <div class="d-flex justify-content-between">
+          <strong>{{ r.name }}</strong>
+          <span class="stars-display">{{ starText(r.stars) }}</span>
+        </div>
+        <p class="mb-1 mt-1">{{ r.comment }}</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <small class="text-muted">{{ r.created_at | date:'d MMM yyyy, HH:mm' }}</small>
+          @if (canDelete(r)) {
+            <button class="btn btn-outline-danger btn-sm" (click)="deleteReview(r._id)">Delete</button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="list-group-item text-muted">No reviews yet. Be the first!</li>
+    }
+  </ul>
 </div>

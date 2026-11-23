@@ -58,6 +58,12 @@ def get_one_review(station_id, review_id):
 @jwt_required
 def add_review(station_id):
     station = find_station(station_id)
+    # only riders who have finished a ride from or to this station can review it
+    ridden_here = globals.rentals.find_one({
+        "user_id": g.user_id, "status": "completed",
+        "$or": [{"start_station_id": station_id}, {"end_station_id": station_id}]})
+    if ridden_here is None:
+        raise ApiError(403, "You can review a station after completing a ride from or to it")
     if any(r["user_id"] == g.user_id for r in station["reviews"]):
         raise ApiError(409, "You have already reviewed this station - edit or delete your review instead")
     stars, comment = parse_review(get_data())

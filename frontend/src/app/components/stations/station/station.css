@@ -1,0 +1,9 @@
+.star {
+    font-size: 1.8rem;
+    cursor: pointer;
+    color: #ccc;
+  }
+  .star.filled,
+  .stars-display {
+    color: #f5a623;
+  }

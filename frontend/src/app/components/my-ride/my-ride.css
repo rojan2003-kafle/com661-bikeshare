@@ -1,0 +1,21 @@
+.rating-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+  }
+  .rating-modal {
+    width: 90%;
+    max-width: 480px;
+  }
+  .star {
+    font-size: 2rem;
+    cursor: pointer;
+    color: #ccc;
+  }
+  .star.filled {
+    color: #f5a623;
+  }
