@@ -29,7 +29,9 @@ def availability_stages():
             "bikes_available": {"$size": {"$filter": {"input": "$docked", "as": "b", "cond": usable}}},
         }},
         {"$addFields": {"free_docks": {"$subtract": ["$total_docks", "$bikes_docked"]}}},
-        {"$project": {"_id": 0, "docked": 0}},
+              {"$addFields": {"review_count": {"$size": {"$ifNull": ["$reviews", []]}},
+                        "average_rating": {"$round": [{"$avg": "$reviews.stars"}, 1]}}},
+        {"$project": {"_id": 0, "docked": 0, "reviews": 0}},
     ]
 
 
