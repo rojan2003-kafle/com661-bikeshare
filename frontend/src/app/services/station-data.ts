@@ -25,6 +25,12 @@ export class StationData {
     )).pipe(map(pages => pages.flatMap(page => page.data)));
   }
 
+  // stations within 1.5 km that have at least one bike, nearest first
+  getNearby(lat: number, lng: number) {
+    return this.http.get<any>(
+      `${this.apiUrl}/stations/nearby?lat=${lat}&lng=${lng}&radius=1500&min_bikes=1`);
+  }
+
   getStation(id: any) {
     return this.http.get<any>(`${this.apiUrl}/stations/${id}`);
   }
