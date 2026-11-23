@@ -59,3 +59,48 @@
     <a class="btn btn-success" routerLink="/stations">Find a bike</a>
   }
 </div>
+
+<!-- "How was your ride?" pop-up, shown after returning a bike -->
+@if (showRating()) {
+  <div class="rating-backdrop">
+    <div class="card rating-modal shadow">
+      <div class="card-header fw-bold">How was your ride?</div>
+      <form class="card-body" [formGroup]="ratingForm" (ngSubmit)="submitRating()">
+        <p class="text-muted small mb-2">Your review will appear on {{ ratedStation()?.name }}.</p>
+
+        @if (ratingError()) {
+          <div class="alert alert-danger py-2">{{ ratingError() }}</div>
+        }
+
+        <div class="mb-1">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <span class="star" [class.filled]="n <= (ratingForm.controls.stars.value || 0)"
+                  (click)="setStars(n)">★</span>
+          }
+        </div>
+        @if (ratingForm.controls.stars.touched && ratingForm.controls.stars.invalid) {
+          <div class="text-danger small mb-2">Please choose between 1 and 5 stars.</div>
+        }
+
+        <textarea class="form-control mt-2" rows="3" formControlName="comment"
+                  placeholder="Tell us about the bike and the station"
+                  [class.is-invalid]="ratingForm.controls.comment.touched && ratingForm.controls.comment.invalid"></textarea>
+        <div class="d-flex justify-content-between small mt-1">
+          <span class="text-danger">
+            @if (ratingForm.controls.comment.touched) {
+              @if (ratingForm.controls.comment.errors?.['required']) { Please write a comment. }
+              @if (ratingForm.controls.comment.errors?.['minlength']) { The comment must be at least 3 characters. }
+              @if (ratingForm.controls.comment.errors?.['maxlength']) { The comment can be at most 500 characters. }
+            }
+          </span>
+          <span class="text-muted">{{ ratingForm.controls.comment.value?.length || 0 }}/500</span>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button type="button" class="btn btn-outline-secondary" (click)="skipRating()">Skip</button>
+          <button type="submit" class="btn btn-success">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

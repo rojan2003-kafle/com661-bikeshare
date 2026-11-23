@@ -1,9 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RentalData } from '../../services/rental-data';
+import { ReviewData } from '../../services/review-data';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, ReactiveFormsModule],
   selector: 'app-my-ride',
   styleUrl: './my-ride.css',
   templateUrl: './my-ride.html',
@@ -18,7 +20,16 @@ export class MyRide {
   suggestions = signal<any[]>([]);       // nearby stations if the chosen one is full
   private timer: any;
 
-  constructor(private rentalData: RentalData) { }
+  // "How was your ride?" pop-up
+  showRating = signal(false);
+  ratedStation = signal<any>(null);
+  ratingError = signal('');
+  ratingForm = new FormGroup({
+    stars: new FormControl(0, [Validators.required, Validators.min(1), Validators.max(5)]),
+    comment: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(500)])
+  });
+
+  constructor(private rentalData: RentalData, private reviewData: ReviewData) { }
 
   ngOnInit() {
     this.loadCurrent();
@@ -81,17 +92,12 @@ export class MyRide {
       this.error.set('Please choose a station to return the bike to');
       return;
     }
-    this.runAction(this.rentalData.returnBike(this.rental().rental_id, stationId));
-  }
-
-  private runAction(request: any) {
-    this.message.set('');
-    this.error.set('');
-    this.suggestions.set([]);
-    clearInterval(this.timer);
-    request.subscribe({
+    this.clearMessages();
+    const startStationId = this.rental().start_station_id;
+    this.rentalData.returnBike(this.rental().rental_id, stationId).subscribe({
       next: (response: any) => {
         this.message.set(response.message);   // e.g. "Ride complete - 12 min, 2.4 km, £1.60"
+        this.openRating(startStationId);      // ask "How was your ride?"
         this.loadCurrent();
       },
       error: (err: any) => {
@@ -100,5 +106,61 @@ export class MyRide {
         this.suggestions.set(err.error?.suggested_stations || []);
       }
     });
+  }
+
+  private clearMessages() {
+    this.message.set('');
+    this.error.set('');
+    this.suggestions.set([]);
+  }
+
+  private runAction(request: any) {
+    this.clearMessages();
+    clearInterval(this.timer);
+    request.subscribe({
+      next: (response: any) => {
+        this.message.set(response.message);
+        this.loadCurrent();
+      },
+      error: (err: any) => this.error.set(err.error?.error || 'Something went wrong')
+    });
+  }
+
+  // ---------- "How was your ride?" ----------
+  openRating(stationId: string) {
+    const station = this.stations().find(s => s.station_id === stationId);
+    this.ratedStation.set({ station_id: stationId, name: station ? station.name : stationId });
+    this.ratingForm.reset({ stars: 0, comment: '' });
+    this.ratingError.set('');
+    this.showRating.set(true);
+  }
+
+  starText(n: number) {
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  setStars(n: number) {
+    this.ratingForm.controls.stars.setValue(n);
+    this.ratingForm.controls.stars.markAsTouched();
+  }
+
+  submitRating() {
+    this.ratingForm.markAllAsTouched();
+    if (this.ratingForm.invalid) {
+      return;                          // the form shows what is wrong
+    }
+    const stars = this.ratingForm.value.stars!;
+    const comment = this.ratingForm.value.comment!;
+    this.reviewData.addReview(this.ratedStation().station_id, stars, comment).subscribe({
+      next: () => {
+        this.showRating.set(false);
+        this.message.set(this.message() + ' — thanks for your review!');
+      },
+      error: err => this.ratingError.set(err.error?.error || 'Could not save your review')
+    });
+  }
+
+  skipRating() {
+    this.showRating.set(false);
   }
 }
