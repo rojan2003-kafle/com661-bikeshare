@@ -20,8 +20,10 @@ RESERVATION_MINUTES = 10
 MIN_BATTERY = 20
 
 
-def calculate_cost(bike_type, minutes, zone):
-    cost = UNLOCK_FEE + PER_MIN[bike_type] * minutes
+def calculate_cost(bike_type, minutes, zone, free_minutes=0, unlock_fee=UNLOCK_FEE):
+    """pay as you go: unlock fee + every minute. With a pass: no unlock fee and the first
+    free_minutes of the ride are included"""
+    cost = unlock_fee + PER_MIN[bike_type] * max(0, minutes - free_minutes)
     if zone == "outer":
         cost *= (1 - OUTER_ZONE_DISCOUNT)
     return round(cost, 2)
@@ -192,19 +194,41 @@ def return_bike(rental_id):
     a = start_station["location"]["coordinates"]
     b = end_station["location"]["coordinates"]
     distance = round(haversine_km(a[1], a[0], b[1], b[0]), 2)
-    cost = calculate_cost(bike["type"], minutes, start_station["zone"])
+
+    # imported here (not at the top) to avoid a circular import between rentals and passes
+    from blueprints.passes.passes import find_active_pass, use_pass
+    active_pass = find_active_pass(g.user_id)
+    if active_pass:
+        # the pass covers the unlock fee and the first included minutes of the ride
+        cost = calculate_cost(bike["type"], minutes, start_station["zone"],
+                              free_minutes=active_pass["included_minutes"], unlock_fee=0)
+        use_pass(active_pass)
+        pass_used = {"pass_id": active_pass["pass_id"], "name": active_pass["name"],
+                     "free_minutes": min(minutes, active_pass["included_minutes"])}
+    else:
+        cost = calculate_cost(bike["type"], minutes, start_station["zone"])
+        pass_used = None
+
+    if active_pass and cost == 0:
+        # nothing extra to pay - mark it as paid by the pass
+        payment = {"payment_id": None, "amount": 0, "currency": "GBP", "method": "pass",
+                   "pass_id": active_pass["pass_id"], "status": "succeeded", "paid_at": end_time}
+    else:
+        payment = {"status": "unpaid", "amount": cost, "currency": "GBP"}
 
     globals.rentals.update_one({"rental_id": rental_id}, {"$set": {
         "status": "completed", "end_station_id": end_id, "end_time": end_time,
         "duration_min": minutes, "distance_km": distance, "total_cost": cost,
-        "payment": {"status": "unpaid", "amount": cost, "currency": "GBP"}}})
+        "pass_used": pass_used, "payment": payment}})
 
     bike_changes = {"station_id": end_id, "status": "available"}
     if bike["type"] == "electric":
         bike_changes["battery_level"] = max(0, bike["battery_level"] - math.ceil(distance * 3))
     globals.bikes.update_one({"bike_id": bike["bike_id"]}, {"$set": bike_changes})
 
-    return respond({"message": f"Ride complete - {minutes} min, {distance} km, £{cost:.2f}",
+    note = f" (covered by your {pass_used['name']})" if pass_used and cost == 0 else \
+           f" ({pass_used['free_minutes']} min covered by your {pass_used['name']})" if pass_used else ""
+    return respond({"message": f"Ride complete - {minutes} min, {distance} km, £{cost:.2f}{note}",
                     "rental": find_rental(rental_id)}, 200)
 
 
