@@ -10,13 +10,14 @@ from blueprints.maintenance.maintenance import maintenance_bp
 from blueprints.admin.admin import admin_bp
 from blueprints.reviews.reviews import reviews_bp
 from blueprints.passes.passes import passes_bp
+from blueprints.bookings.bookings import bookings_bp
 
 app = Flask(__name__)
 CORS(app, resources={r"/api/*": {"origins": "http://localhost:4200"}})
 app.json.sort_keys = False      # keep JSON fields in the order we wrote them
 
 for bp in [auth_bp, stations_bp, bikes_bp, rentals_bp, payments_bp,
-           maintenance_bp, admin_bp, reviews_bp, passes_bp]:
+           maintenance_bp, admin_bp, reviews_bp, passes_bp, bookings_bp]:
     app.register_blueprint(bp, url_prefix="/api/v1.0")
 
 

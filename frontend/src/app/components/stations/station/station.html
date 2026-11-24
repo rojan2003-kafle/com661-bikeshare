@@ -57,7 +57,9 @@
       }
     </ul>
   }
-
+  @if (auth.user()?.role === 'rider') {
+    <app-book-later [stationId]="stationId" />
+  }
   <!-- reviews -->
   <h5>Reviews ({{ reviews().length }})</h5>
 
