@@ -1,29 +1,285 @@
 /* You can add global styles to this file, and also import other style files */
 @import 'leaflet/dist/leaflet.css';
-.bg-brand {
-    background-color: #3d8b57;
-  }
-  .navbar-brand {
-    font-size: 1.5rem;
-  }
-  @media print {
-    nav, .no-print {
-      display: none !important;
-    }
-  }
+@import 'bootstrap-icons/font/bootstrap-icons.css';
 
-/* pictures and labels */
+/* ================= theme colours ================= */
+:root {
+  --brand: #22a565;            /* main green */
+  --brand-dark: #178a52;
+  --brand-teal: #14b8a6;       /* second colour for gradients */
+  --navy: #0b1626;             /* dark background like a night map */
+  --navy-2: #13233a;
+  --page-bg: #f3f6fa;
+  --text-main: #1b2433;
+  --text-soft: #5d6b7e;
+  --radius: 16px;
+  --shadow: 0 4px 18px rgba(15, 30, 55, 0.08);
+  --shadow-hover: 0 12px 30px rgba(15, 30, 55, 0.16);
+
+  --bs-font-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-body-bg: var(--page-bg);
+  --bs-body-color: var(--text-main);
+  --bs-border-radius: 10px;
+  --bs-success: #22a565;
+  --bs-success-rgb: 34, 165, 101;
+  --bs-link-color-rgb: 23, 138, 82;
+  --bs-link-hover-color-rgb: 17, 110, 65;
+}
+
+body {
+  background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .display-4, .display-5 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+h4, h5 {
+  font-weight: 700;
+}
+
+/* ================= navbar ================= */
+.bg-brand {
+  background: rgba(11, 22, 38, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+.navbar {
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+.navbar-brand {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #ffffff 0%, #7ee2b0 60%, var(--brand-teal) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+.navbar-dark .nav-link {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 500;
+  border-radius: 8px;
+  padding-left: 0.8rem !important;
+  padding-right: 0.8rem !important;
+  transition: color 0.15s, background 0.15s;
+}
+.navbar-dark .nav-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+.navbar-dark .nav-link.active {
+  color: #fff;
+  background: rgba(34, 165, 101, 0.22);
+}
+.navbar .btn-light {
+  background: linear-gradient(135deg, var(--brand), var(--brand-teal));
+  border: 0;
+  color: #fff;
+  font-weight: 600;
+  padding: 0.45rem 1rem;
+}
+.navbar .btn-outline-light {
+  border-color: rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+}
+.dropdown-menu {
+  --bs-dropdown-bg: #fff;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: var(--shadow-hover);
+  padding: 0.4rem;
+}
+.dropdown-item {
+  border-radius: 8px;
+}
+
+/* ================= hero (home page) ================= */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(34, 165, 101, 0.35), transparent 40%),
+    radial-gradient(circle at 85% 75%, rgba(20, 184, 166, 0.28), transparent 45%),
+    linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
+  padding: 5rem 0;
+}
+/* faint grid lines, like a map */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+.hero .container {
+  position: relative;
+}
+.hero .lead {
+  color: rgba(255, 255, 255, 0.75);
+}
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(126, 226, 176, 0.4);
+  background: rgba(34, 165, 101, 0.12);
+  color: #7ee2b0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 1.2rem;
+}
+.hero-pill::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7ee2b0;
+}
+.text-gradient {
+  background: linear-gradient(90deg, #4ade80, var(--brand-teal));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-picture {
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.hero .btn-outline-success {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.hero .btn-outline-success:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: #fff;
+}
+
+/* ================= cards ================= */
+.card {
+  --bs-card-bg: #fff;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-header {
+  background: #fff;
+  border-bottom: 1px solid #edf0f4;
+  padding: 0.9rem 1.2rem;
+}
+.card-footer {
+  background: #fafbfd;
+  border-top: 1px solid #edf0f4;
+  color: var(--text-soft);
+}
+.card-body {
+  padding: 1.2rem;
+}
+
+/* ================= buttons ================= */
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+}
+.btn-success {
+  background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+  border: 1px solid transparent;
+  box-shadow: 0 4px 12px rgba(34, 165, 101, 0.3);
+}
+.btn-success:hover,
+.btn-success:focus {
+  background: linear-gradient(135deg, var(--brand-dark), #116e41);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(34, 165, 101, 0.4);
+}
+.btn-outline-success {
+  --bs-btn-color: var(--brand-dark);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand);
+  --bs-btn-hover-border-color: var(--brand);
+}
+.btn:not(.btn-sm):not(.btn-lg):not(.btn-link) {
+  padding: 0.55rem 1.1rem;
+}
+.btn-lg {
+  padding: 0.75rem 1.5rem;
+}
+
+/* ================= forms, tables, labels ================= */
+.form-control,
+.form-select {
+  background-color: #fff;
+  border-radius: 10px;
+  border-color: #dde3ea;
+  padding: 0.55rem 0.9rem;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 0.2rem rgba(34, 165, 101, 0.18);
+}
+.table {
+  --bs-table-bg: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.table > :not(caption) > * > * {
+  padding: 0.75rem 1rem;
+}
+.badge {
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0.4em 0.75em;
+}
+.alert {
+  border: 0;
+  border-radius: 12px;
+}
+.list-group {
+  --bs-list-group-bg: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.list-group-item {
+  border-color: #edf0f4;
+}
+
+/* ================= print ================= */
+@media print {
+  nav, footer, .no-print {
+    display: none !important;
+  }
+}
+
+/* ================= pictures and labels ================= */
 .stars-display {
   color: #f2b705;
   letter-spacing: 1px;
 }
 .station-card {
   cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform 0.18s, box-shadow 0.18s;
 }
 .station-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
 }
 .bike-pic {
   width: 56px;
@@ -32,4 +288,308 @@
 .station-banner {
   max-height: 180px;
   object-fit: cover;
+}
+
+/* ================= about: feature cards ================= */
+.about-lead {
+  color: var(--text-soft);
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+.feature-card {
+  height: 100%;
+  padding: 1.6rem;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+.feature-card .bi {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  border-radius: 14px;
+  font-size: 1.3rem;
+  color: var(--brand-dark);
+  background: rgba(34, 165, 101, 0.12);
+}
+.feature-card p {
+  color: var(--text-soft);
+  margin-bottom: 0;
+}
+
+/* ================= FAQ ================= */
+.faq details {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  margin-bottom: 0.75rem;
+  padding: 0 1.2rem;
+}
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 1rem 0;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: '+';
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--brand);
+  transition: transform 0.2s;
+}
+.faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+.faq details p {
+  color: var(--text-soft);
+  padding-bottom: 1rem;
+  margin: 0;
+}
+
+/* ================= layout: footer stays at the bottom ================= */
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ================= soft fade-in when a page opens ================= */
+app-root > :not(nav):not(footer):not(router-outlet) {
+  display: block;
+  animation: fade-up 0.35s ease both;
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  app-root > * { animation: none !important; }
+}
+
+/* ================= page titles: short gradient underline ================= */
+.container > h1:first-child::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-teal));
+}
+.page-subtitle {
+  color: var(--text-soft);
+  margin-top: -0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ================= hero quick facts ================= */
+.hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+}
+.hero-stat .bi {
+  font-size: 1.3rem;
+  color: #7ee2b0;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(34, 165, 101, 0.18);
+}
+.hero-stat-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.hero-stat-label {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ================= how it works ================= */
+.step-card {
+  position: relative;
+  height: 100%;
+  padding: 2rem 1.5rem 1.6rem;
+  text-align: center;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.step-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+.step-icon {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  font-size: 1.6rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand), var(--brand-teal));
+  box-shadow: 0 8px 18px rgba(34, 165, 101, 0.35);
+}
+.step-number {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--navy);
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+/* dashed line joining the three steps on wide screens */
+@media (min-width: 768px) {
+  .steps > div:not(:last-child) .step-card::after {
+    content: '';
+    position: absolute;
+    top: 64px;
+    right: -1.5rem;
+    width: 1.5rem;
+    border-top: 2px dashed #b9d9c7;
+  }
+}
+
+/* ================= log in / register ================= */
+app-login,
+app-register {
+  flex: 1;
+  display: flex !important;
+}
+.auth-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 4rem 0;
+  background:
+    radial-gradient(circle at 10% 15%, rgba(34, 165, 101, 0.35), transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(20, 184, 166, 0.25), transparent 45%),
+    linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
+}
+.auth-page .container {
+  width: 100%;
+}
+.auth-lead {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 1.1rem;
+}
+.auth-card {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.auth-card h1 {
+  font-size: 1.8rem;
+}
+
+/* ================= footer ================= */
+.site-footer {
+  margin-top: auto;
+  padding: 3rem 0 1.5rem;
+  color: rgba(255, 255, 255, 0.65);
+  background: var(--navy);
+  font-size: 0.95rem;
+}
+app-root > :not(nav):not(footer):not(router-outlet):not(app-login):not(app-register) {
+  margin-bottom: 4rem;
+}
+.footer-brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, #ffffff 0%, #7ee2b0 60%, var(--brand-teal) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.site-footer h6 {
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+.site-footer li {
+  margin-bottom: 0.45rem;
+}
+.site-footer a {
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: none;
+}
+.site-footer a:hover {
+  color: #7ee2b0;
+}
+.site-footer .bi {
+  color: #7ee2b0;
+}
+.footer-bottom {
+  margin-top: 2rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.85rem;
+}
+
+/* ================= page header band (inner pages) ================= */
+/* the first heading on each page becomes a dark full-width band, like the home hero */
+html, body {
+  overflow-x: clip;
+}
+.container > h1:first-child,
+.container > h1:first-child + p.text-muted,
+.container > h1:first-child + .page-subtitle {
+  position: relative;
+  color: #fff;
+  border-image-source: linear-gradient(90deg, #0b1626 0%, #10303a 55%, #0f4a3c 100%);
+  border-image-slice: 0 fill;
+  border-image-width: 0;
+  border-image-outset: 0 100vmax;
+}
+.container.mt-4 > h1:first-child {
+  margin-top: -1.5rem;
+}
+.container > h1:first-child {
+  padding-top: 2.6rem;
+  padding-bottom: 2rem;
+  margin-bottom: 2rem !important;
+}
+.container > h1:first-child:has(+ p.text-muted),
+.container > h1:first-child:has(+ .page-subtitle) {
+  margin-bottom: 0 !important;
+  padding-bottom: 0.9rem;
+}
+.container > h1:first-child + p.text-muted,
+.container > h1:first-child + .page-subtitle {
+  color: rgba(255, 255, 255, 0.72) !important;
+  margin-top: 0;
+  padding-bottom: 2rem;
+  margin-bottom: 2rem !important;
 }
