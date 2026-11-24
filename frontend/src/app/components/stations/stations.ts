@@ -36,7 +36,27 @@ export class Stations {
     this.loadPage();
   }
 
-  nextPage() {
+    // traffic-light label, the same colours as the map
+    availability(station: any) {
+      if (station.bikes_available === 0) return { css: 'text-bg-danger' };
+      if (station.bikes_available <= 3) return { css: 'text-bg-warning' };
+      return { css: 'text-bg-success' };
+    }
+  
+    zoneCss(zone: string) {
+      switch (zone) {
+        case 'central': return 'text-bg-dark';
+        case 'inner': return 'text-bg-info';
+        default: return 'text-bg-secondary';     // outer
+      }
+    }
+  
+    // 4.3 -> ★★★★☆
+    starText(rating: number) {
+      const n = Math.round(rating);
+      return '★'.repeat(n) + '☆'.repeat(5 - n);
+    }
+    nextPage() {
     if (this.page() < this.lastPage()) {
       this.page.set(this.page() + 1);
       this.loadPage();

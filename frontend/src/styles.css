@@ -11,3 +11,25 @@
       display: none !important;
     }
   }
+
+/* pictures and labels */
+.stars-display {
+  color: #f2b705;
+  letter-spacing: 1px;
+}
+.station-card {
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.station-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+.bike-pic {
+  width: 56px;
+  height: auto;
+}
+.station-banner {
+  max-height: 180px;
+  object-fit: cover;
+}

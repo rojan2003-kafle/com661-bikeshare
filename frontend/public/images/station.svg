@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 150" role="img" aria-label="Docking station with bikes">
+  <defs>
+    <g id="bike" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="28" cy="52" r="19" stroke="#2f3a33" stroke-width="5"/>
+      <circle cx="92" cy="52" r="19" stroke="#2f3a33" stroke-width="5"/>
+      <path d="M28 52 L56 52 L48 26 Z M56 52 L84 26 L48 26 M84 26 L92 52" stroke="#3d8b57" stroke-width="5"/>
+      <path d="M40 21 H56 M84 26 L87 15 H96" stroke="#2f3a33" stroke-width="5"/>
+    </g>
+  </defs>
+  <rect width="360" height="150" fill="#e8f3ec"/>
+  <rect y="128" width="360" height="22" fill="#cfe3d6"/>
+  <rect x="22" y="30" width="34" height="98" rx="6" fill="#3d8b57"/>
+  <rect x="28" y="40" width="22" height="30" rx="3" fill="#ffffff"/>
+  <circle cx="39" cy="86" r="5" fill="#ffffff"/>
+  <use href="#bike" transform="translate(78 72) scale(0.78)"/>
+  <use href="#bike" transform="translate(172 72) scale(0.78)"/>
+  <g stroke="#2f3a33" stroke-width="4" stroke-linecap="round">
+    <line x1="100" y1="128" x2="100" y2="98"/><line x1="194" y1="128" x2="194" y2="98"/>
+    <line x1="288" y1="128" x2="288" y2="98"/>
+  </g>
+  <use href="#bike" transform="translate(266 72) scale(0.78)" opacity="0.35"/>
+</svg>
