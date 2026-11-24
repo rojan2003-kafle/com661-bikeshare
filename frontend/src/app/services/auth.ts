@@ -16,6 +16,10 @@ export class Auth {
     return saved ? JSON.parse(saved) : null;
   }
 
+  register(name: string, email: string, password: string) {
+    return this.http.post<any>(`${this.apiUrl}/auth/register`, { name, email, password });
+  }
+
   login(email: string, password: string) {
     // the API uses Basic Auth: "email:password" encoded in base64
     const headers = new HttpHeaders({
@@ -29,6 +33,10 @@ export class Auth {
     );
   }
 
+  getProfile() {
+    return this.http.get<any>(`${this.apiUrl}/auth/me`);
+  }
+
   logout() {
     const token = this.user()?.token;
     if (token) {
@@ -36,6 +44,11 @@ export class Auth {
       this.http.post(`${this.apiUrl}/auth/logout`, {},
         { headers: { 'x-access-token': token } }).subscribe({ error: () => {} });
     }
+    this.clearSession();
+  }
+
+  // forget the user in the browser only (used when the token has expired)
+  clearSession() {
     localStorage.removeItem('user');
     this.user.set(null);
   }

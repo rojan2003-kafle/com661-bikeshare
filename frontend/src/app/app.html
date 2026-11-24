@@ -15,21 +15,26 @@
         <a class="nav-link" routerLink="/plans" routerLinkActive="active">Plans</a>
       </li>
       @if (auth.user(); as u) {
+        @if (u.role === 'rider') {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/my-ride" routerLinkActive="active">My ride</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/history" routerLinkActive="active">History</a>
+          </li>
+        }
         <li class="nav-item">
-          <a class="nav-link" routerLink="/my-ride" routerLinkActive="active">My ride</a>
+          <a class="nav-link ms-2" routerLink="/profile" routerLinkActive="active">Hi, {{ u.name }}</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/history" routerLinkActive="active">History</a>
-        </li>
-        <li class="nav-item">
-          <span class="navbar-text ms-3 me-2">Hi, {{ u.name }}</span>
-        </li>
-        <li class="nav-item">
-          <button class="btn btn-outline-light btn-sm" (click)="logout()">Log out</button>
+          <button class="btn btn-outline-light btn-sm ms-2" (click)="logout()">Log out</button>
         </li>
       } @else {
         <li class="nav-item">
           <a class="nav-link" routerLink="/login" routerLinkActive="active">Log in</a>
+        </li>
+        <li class="nav-item">
+          <a class="btn btn-light btn-sm ms-2" routerLink="/register">Sign up</a>
         </li>
       }
     </ul>
