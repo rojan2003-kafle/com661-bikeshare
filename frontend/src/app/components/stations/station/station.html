@@ -9,6 +9,7 @@
   @if (station(); as s) {
     <!-- station details -->
     <div class="card mb-4">
+      <img src="images/station.svg" class="card-img-top station-banner" alt="Docking station">
       <div class="card-header fw-bold d-flex justify-content-between">
         <span>{{ s.name }}</span>
         @if (averageRating()) {
@@ -16,11 +17,15 @@
         }
       </div>
       <div class="card-body">
-        <p class="mb-1">{{ s.address }}</p>
-        <p class="mb-0">
-          Bikes available: <strong>{{ s.bikes_available }}</strong> ·
-          Free docks: <strong>{{ s.free_docks }}</strong>
-        </p>
+        <p class="mb-2">{{ s.address }}</p>
+        <span class="badge {{ s.bikes_available === 0 ? 'text-bg-danger' : s.bikes_available <= 3 ? 'text-bg-warning' : 'text-bg-success' }} me-1">
+          {{ s.bikes_available }} bikes available
+        </span>
+        @if (s.free_docks === 0) {
+          <span class="badge text-bg-danger">Full - no free docks</span>
+        } @else {
+          <span class="badge text-bg-light border">{{ s.free_docks }} free docks</span>
+        }
       </div>
       <div class="card-footer text-capitalize">Zone: {{ s.zone }}</div>
     </div>
@@ -34,9 +39,17 @@
       @for (bike of s.available_bikes; track bike.bike_id) {
         <li class="list-group-item">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span>
-              {{ bike.bike_id }} — <span class="text-capitalize">{{ bike.type }}</span>
-              @if (bike.type === 'electric') { ({{ bike.battery_level }}% battery) }
+            <span class="d-flex align-items-center gap-3">
+              <img [src]="'images/bike-' + bike.type + '.svg'" [alt]="bike.type + ' bike'" class="bike-pic">
+              <span>
+                <strong>{{ bike.bike_id }}</strong>
+                <span class="badge ms-1 {{ bike.type === 'electric' ? 'text-bg-primary' : 'text-bg-success' }} text-capitalize">
+                  {{ bike.type }}
+                </span>
+                @if (bike.type === 'electric') {
+                  <span class="badge ms-1 {{ batteryCss(bike.battery_level) }}">{{ bike.battery_level }}% battery</span>
+                }
+              </span>
             </span>
             <span>
               @if (auth.user()?.role === 'rider') {

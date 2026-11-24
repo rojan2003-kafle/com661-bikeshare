@@ -92,8 +92,17 @@ export class Station {
   }
 
   // ---------- reviews ----------
-  starText(n: number) {
+  // 4.3 -> ★★★★☆
+  starText(rating: number) {
+    const n = Math.round(rating);
     return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  // battery label: red under 20%, amber under 50%, otherwise green
+  batteryCss(level: number) {
+    if (level < 20) return 'text-bg-danger';
+    if (level < 50) return 'text-bg-warning';
+    return 'text-bg-success';
   }
 
   setStars(n: number) {

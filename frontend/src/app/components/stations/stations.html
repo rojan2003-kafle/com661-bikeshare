@@ -1,53 +1,79 @@
 <div class="container mt-4">
-    <h1 class="mb-4">Docking stations</h1>
-  
-    <div class="row g-2 mb-4">
-      <div class="col-md-6">
-        <input #searchBox class="form-control" placeholder="Search by name or area"
-               (keyup.enter)="applyFilters(searchBox.value, zoneBox.value)">
-      </div>
-      <div class="col-md-4">
-        <select #zoneBox class="form-select"
-                (change)="applyFilters(searchBox.value, zoneBox.value)">
-          <option value="">All zones</option>
-          <option value="central">Central</option>
-          <option value="inner">Inner</option>
-          <option value="outer">Outer</option>
-        </select>
-      </div>
-      <div class="col-md-2">
-        <button class="btn btn-success w-100"
-                (click)="applyFilters(searchBox.value, zoneBox.value)">Search</button>
-      </div>
+  <h1 class="mb-4">Docking stations</h1>
+
+  <div class="row g-2 mb-3">
+    <div class="col-md-6">
+      <input #searchBox class="form-control" placeholder="Search by name or area"
+             (keyup.enter)="applyFilters(searchBox.value, zoneBox.value)">
     </div>
-  
-    <div class="row">
-      @for (station of station_list(); track station.station_id) {
-        <div class="col-md-6 col-lg-4">
-          <div class="card mb-4" style="cursor: pointer;"
-               [routerLink]="['/stations', station.station_id]">
-            <div class="card-header fw-bold">{{ station.name }}</div>
-            <div class="card-body">
-              <p class="mb-1">Bikes available: <strong>{{ station.bikes_available }}</strong></p>
-              <p class="mb-0">Free docks: <strong>{{ station.free_docks }}</strong></p>
-            </div>
-            <div class="card-footer text-capitalize">Zone: {{ station.zone }}</div>
-          </div>
-        </div>
-      } @empty {
-        <p>No stations match your search.</p>
-      }
+    <div class="col-md-4">
+      <select #zoneBox class="form-select"
+              (change)="applyFilters(searchBox.value, zoneBox.value)">
+        <option value="">All zones</option>
+        <option value="central">Central</option>
+        <option value="inner">Inner</option>
+        <option value="outer">Outer</option>
+      </select>
     </div>
-  
-    <div class="row mb-4">
-      <div class="col-4">
-        <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>
-      </div>
-      <div class="col-4 text-center align-self-center">
-        Showing page {{ page() }} of {{ lastPage() }}
-      </div>
-      <div class="col-4 text-end">
-        <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>
-      </div>
+    <div class="col-md-2">
+      <button class="btn btn-success w-100"
+              (click)="applyFilters(searchBox.value, zoneBox.value)">Search</button>
     </div>
   </div>
+
+  <!-- what the label colours mean -->
+  <p class="small text-muted mb-4">
+    <span class="badge text-bg-success">4+ bikes</span>
+    <span class="badge text-bg-warning">1-3 bikes</span>
+    <span class="badge text-bg-danger">No bikes</span>
+    <span class="ms-1">· same colours as the map</span>
+  </p>
+
+  <div class="row">
+    @for (station of station_list(); track station.station_id) {
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card station-card h-100" [routerLink]="['/stations', station.station_id]">
+          <img src="images/station.svg" class="card-img-top" alt="Docking station">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h5 class="card-title mb-1">{{ station.name }}</h5>
+              <span class="badge text-capitalize {{ zoneCss(station.zone) }}">{{ station.zone }}</span>
+            </div>
+
+            @if (station.average_rating) {
+              <p class="mb-2 small">
+                <span class="stars-display">{{ starText(station.average_rating) }}</span>
+                {{ station.average_rating }} ({{ station.review_count }})
+              </p>
+            } @else {
+              <p class="mb-2 small text-muted">No reviews yet</p>
+            }
+
+            <span class="badge {{ availability(station).css }} me-1">
+              {{ station.bikes_available }} {{ station.bikes_available === 1 ? 'bike' : 'bikes' }}
+            </span>
+            @if (station.free_docks === 0) {
+              <span class="badge text-bg-danger">Full - no free docks</span>
+            } @else {
+              <span class="badge text-bg-light border">{{ station.free_docks }} free docks</span>
+            }
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <p>No stations match your search.</p>
+    }
+  </div>
+
+  <div class="row mb-4 mt-2">
+    <div class="col-4">
+      <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>
+    </div>
+    <div class="col-4 text-center align-self-center">
+      Showing page {{ page() }} of {{ lastPage() }}
+    </div>
+    <div class="col-4 text-end">
+      <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>
+    </div>
+  </div>
+</div>
