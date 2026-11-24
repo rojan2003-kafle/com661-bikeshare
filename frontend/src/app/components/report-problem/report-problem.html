@@ -1,0 +1,30 @@
+<div class="border rounded p-3 mt-2 bg-light">
+    <div class="fw-bold mb-2">Report a problem with bike {{ bikeId() }}</div>
+  
+    @if (error()) {
+      <div class="alert alert-danger py-2">{{ error() }}</div>
+    }
+  
+    <form [formGroup]="form" (ngSubmit)="send()" novalidate>
+      <select class="form-select mb-1" formControlName="issue_type" [class.is-invalid]="show('issue_type')">
+        <option value="">What's wrong?</option>
+        @for (issue of issues(); track issue.id) {
+          <option [value]="issue.id">{{ issue.label }}</option>
+        }
+      </select>
+      @if (show('issue_type')) {
+        <div class="text-danger small mb-1">Please choose what's wrong.</div>
+      }
+  
+      <textarea class="form-control mt-2" rows="2" formControlName="description"
+                placeholder="e.g. the front brake feels spongy" [class.is-invalid]="show('description')"></textarea>
+      @if (show('description')) {
+        <div class="text-danger small">Please describe the problem (3–500 characters).</div>
+      }
+  
+      <div class="d-flex justify-content-end gap-2 mt-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-danger btn-sm" [disabled]="sending()">Send report</button>
+      </div>
+    </form>
+  </div>

@@ -1,13 +1,15 @@
 import { Component, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { StationData } from '../../../services/station-data';
 import { ReviewData } from '../../../services/review-data';
+import { RentalData } from '../../../services/rental-data';
 import { Auth } from '../../../services/auth';
+import { ReportProblem } from '../../report-problem/report-problem';
 
 @Component({
-  imports: [RouterLink, ReactiveFormsModule, DatePipe],
+  imports: [RouterLink, ReactiveFormsModule, DatePipe, ReportProblem],
   selector: 'app-station',
   styleUrl: './station.css',
   templateUrl: './station.html',
@@ -19,6 +21,7 @@ export class Station {
   message = signal('');
   error = signal('');
   reviewError = signal('');
+  reportingId = signal<string | null>(null);     // which bike is showing the report form
   stationId = '';
 
   // the review form, with the same rules the API checks (stars 1-5, comment 3-500 characters)
@@ -29,7 +32,9 @@ export class Station {
 
   constructor(private stationData: StationData,
               private reviewData: ReviewData,
+              private rentalData: RentalData,
               private route: ActivatedRoute,
+              private router: Router,
               public auth: Auth) { }
 
   ngOnInit() {
@@ -50,9 +55,13 @@ export class Station {
     });
   }
 
-  reserve(bikeId: string) {
+  private clearMessages() {
     this.message.set('');
     this.error.set('');
+  }
+
+  reserve(bikeId: string) {
+    this.clearMessages();
     this.stationData.reserveBike(bikeId).subscribe({
       next: response => {
         this.message.set(response.message);
@@ -60,6 +69,25 @@ export class Station {
       },
       error: err => this.error.set(err.error?.error || 'Could not reserve this bike')
     });
+  }
+
+  // walk-up hire: unlock straight away and go to My ride
+  rideNow(bikeId: string) {
+    this.clearMessages();
+    this.rentalData.rideNow(bikeId).subscribe({
+      next: () => this.router.navigate(['/my-ride']),
+      error: err => this.error.set(err.error?.error || 'Could not unlock this bike')
+    });
+  }
+
+  // the report form finished: '' means cancelled, otherwise the API's thank-you message
+  onReported(result: string) {
+    this.reportingId.set(null);
+    if (result) {
+      this.clearMessages();
+      this.message.set(result);
+      this.loadStation();            // the bike is now under repair, so it leaves the list
+    }
   }
 
   // ---------- reviews ----------
@@ -84,7 +112,7 @@ export class Station {
   submitReview() {
     this.reviewForm.markAllAsTouched();
     if (this.reviewForm.invalid) {
-      return;                        // the form shows what is wrong
+      return;
     }
     this.reviewError.set('');
     const stars = this.reviewForm.value.stars!;

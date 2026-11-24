@@ -1,3 +1,4 @@
+import { Receipt } from './components/receipt/receipt';
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth-guard';
 import { Home } from './components/home/home';
@@ -27,6 +28,7 @@ export const routes: Routes = [
   // riders only
   { path: 'my-ride', component: MyRide, canActivate: [authGuard], data: { roles: ['rider'] } },
   { path: 'history', component: RideHistory, canActivate: [authGuard], data: { roles: ['rider'] } },
+  { path: 'receipt/:id', component: Receipt, canActivate: [authGuard] },
 
   // anything else -> home page
   { path: '**', redirectTo: '' }

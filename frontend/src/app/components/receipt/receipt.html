@@ -1,0 +1,57 @@
+<div class="container mt-4" style="max-width: 560px;">
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+  
+    @if (rental(); as r) {
+      <div class="card receipt">
+        <div class="card-header bg-brand text-white">
+          <div class="fs-5 fw-bold">Smart Bike Share London</div>
+          <div class="small">Ride receipt</div>
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-3">
+            <span>Rental <strong>{{ r.rental_id }}</strong></span>
+            <span>{{ r.start_time | date:'d MMM yyyy' }}</span>
+          </div>
+  
+          <table class="table table-sm mb-3">
+            <tbody>
+              <tr><td>From</td><td class="text-end">{{ fromName() || r.start_station_id }}</td></tr>
+              <tr><td>To</td><td class="text-end">{{ toName() || r.end_station_id }}</td></tr>
+              <tr><td>Started</td><td class="text-end">{{ r.start_time | date:'HH:mm' }}</td></tr>
+              <tr><td>Ended</td><td class="text-end">{{ r.end_time | date:'HH:mm' }}</td></tr>
+              <tr><td>Bike</td><td class="text-end">{{ r.bike_id }}</td></tr>
+              <tr><td>Duration</td><td class="text-end">{{ r.duration_min }} min</td></tr>
+              <tr><td>Distance</td><td class="text-end">{{ r.distance_km }} km</td></tr>
+              @if (r.pass_used) {
+                <tr><td>Covered by {{ r.pass_used.name }}</td><td class="text-end">{{ r.pass_used.free_minutes }} min</td></tr>
+              }
+              <tr class="fw-bold fs-5"><td>Total</td><td class="text-end">£{{ r.total_cost | number:'1.2-2' }}</td></tr>
+            </tbody>
+          </table>
+  
+          @if (payment(); as p) {
+            <div class="small text-muted">
+              @if (p.paid) {
+                Paid
+                @if (p.payment.method === 'pass') { with your pass }
+                @else { by {{ p.payment.card_brand | titlecase }} card }
+                on {{ p.payment.paid_at | date:'d MMM yyyy, HH:mm' }}
+                @if (p.payment.payment_id) { <br>Payment ID: {{ p.payment.payment_id }} }
+              } @else {
+                Payment status: <span class="text-capitalize">{{ p.payment.status }}</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+  
+      <div class="d-flex gap-2 mt-3 mb-5 no-print">
+        <button class="btn btn-success" (click)="print()">Print or save as PDF</button>
+        <a class="btn btn-outline-secondary" routerLink="/history">Back to history</a>
+      </div>
+    } @else if (!error()) {
+      <p class="text-muted">Loading…</p>
+    }
+  </div>
