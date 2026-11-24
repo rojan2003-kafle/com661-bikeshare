@@ -1,0 +1,4039 @@
+{
+  "info": {
+    "_postman_id": "cb782506-e89b-46b1-9eb7-a76e024638ed",
+    "name": "Smart Bike Sharing API - new features (automated tests)",
+    "description": "Tests for passes, reviews, bookings, admin review moderation, resolved faults and rebalancing. Run the whole collection in order with the Collection Runner. Each run registers a new test rider, so it can be run again and again.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59055137",
+    "_collection_link": "https://go.postman.co/collection/59055137-cb782506-e89b-46b1-9eb7-a76e024638ed?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "0. Setup",
+      "item": [
+        {
+          "name": "Register a new test rider",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set(\"test_email\", \"tester\" + Date.now() + \"@example.com\");"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"New user is a rider\", () => pm.expect(body.user.role).to.eql(\"rider\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"{{test_email}}\",\n  \"password\": \"Tester123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/register",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - test rider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Token returned\", () => pm.expect(body.token).to.be.a(\"string\"));pm.collectionVariables.set(\"rider_token\", body.token);pm.collectionVariables.set(\"rider_id\", body.user_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{test_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{auth_password_17bg}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/login",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Role is admin\", () => pm.expect(body.role).to.eql(\"admin\"));pm.collectionVariables.set(\"admin_token\", body.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "admin@bikeshare.test",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{auth_password_0111}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/login",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - mechanic",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Role is mechanic\", () => pm.expect(body.role).to.eql(\"mechanic\"));pm.collectionVariables.set(\"mechanic_token\", body.token);pm.collectionVariables.set(\"mechanic_id\", body.user_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "mechanic@bikeshare.test",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{auth_password_125v}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/login",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Find a station with bikes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"A station is found\", () => pm.expect(body.data.length).to.eql(1));pm.collectionVariables.set(\"station_id\", body.data[0].station_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations?min_bikes=3&ps=1",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations"
+              ],
+              "query": [
+                {
+                  "key": "min_bikes",
+                  "value": "3"
+                },
+                {
+                  "key": "ps",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pick a bike at that station",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();const bikes = body.available_bikes;pm.test(\"Station has bikes to hire\", () => pm.expect(bikes.length).to.be.above(0));const bike = bikes.find(b => b.type === \"standard\") || bikes[0];pm.collectionVariables.set(\"bike_id\", bike.bike_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Passes",
+      "item": [
+        {
+          "name": "Plans (public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Six plans including pay as you go\", () => pm.expect(body.plans.length).to.eql(6));const payg = body.plans.find(p => p.id === \"payg\");pm.test(\"Pay as you go cannot be bought\", () => pm.expect(payg.buyable).to.be.false);const monthly = body.plans.find(p => p.id === \"monthly\");pm.test(\"First monthly pass is discounted\", () => pm.expect(monthly.intro_price).to.be.below(monthly.price));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/plans",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "plans"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My passes - no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/mine",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buy pass - admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"weekly\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/buy",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "buy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buy pass - missing plan (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/buy",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "buy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buy pass - pay as you go (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"payg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/buy",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "buy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buy pass - unknown plan (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"yearly\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/buy",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "buy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buy pass - declined card (402)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 402\", () => pm.response.to.have.status(402));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"weekly\",\n  \"payment_method\": \"pm_card_chargedeclined\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/buy",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "buy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buy weekly pass",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Pass is active\", () => pm.expect(body.pass.status).to.eql(\"active\"));pm.test(\"Charged £10\", () => pm.expect(body.pass.payment.amount).to.eql(10));pm.test(\"30 minutes included per ride\", () => pm.expect(body.pass.included_minutes).to.eql(30));pm.collectionVariables.set(\"pass_id\", body.pass.pass_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"weekly\",\n  \"payment_method\": \"pm_card_visa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/buy",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "buy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buy another pass while one is active (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"monthly\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/buy",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "buy"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My passes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Weekly pass is active\", () => pm.expect(body.active.pass_id).to.eql(pm.collectionVariables.get(\"pass_id\")));pm.test(\"Pass is in the history\", () => pm.expect(body.history.length).to.eql(1));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/passes/mine",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "passes",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Ride and reviews",
+      "item": [
+        {
+          "name": "Review before riding there (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 5,\n  \"comment\": \"Great station\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ride now (walk-up hire)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Ride is active\", () => pm.expect(body.rental.status).to.eql(\"active\"));pm.collectionVariables.set(\"rental_id\", body.rental.rental_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bike_id\": \"{{bike_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/rentals",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "rentals"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Return bike - covered by the pass",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Completed\", () => pm.expect(body.rental.status).to.eql(\"completed\"));pm.test(\"Pass was used\", () => pm.expect(body.rental.pass_used.pass_id).to.eql(pm.collectionVariables.get(\"pass_id\")));pm.test(\"Nothing to pay\", () => pm.expect(body.rental.total_cost).to.eql(0));pm.test(\"Marked as paid by the pass\", () => pm.expect(body.rental.payment.method).to.eql(\"pass\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"end_station_id\": \"{{station_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/rentals/{{rental_id}}/return",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "rentals",
+                "{{rental_id}}",
+                "return"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add review - stars out of range (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 6,\n  \"comment\": \"Too many stars\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add review - stars not a number (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": \"five\",\n  \"comment\": \"Not a number\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add review - comment too short (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 4,\n  \"comment\": \"ok\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add review - missing comment (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add review - no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 4,\n  \"comment\": \"No token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Saved with my name\", () => pm.expect(body.review.name).to.eql(\"Postman Tester\"));pm.test(\"4 stars\", () => pm.expect(body.review.stars).to.eql(4));pm.collectionVariables.set(\"review_id\", body.review._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 4,\n  \"comment\": \"Postman test - easy to find and the bikes were in good condition\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add a second review (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 5,\n  \"comment\": \"Second review\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "All reviews for the station",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Contains my review\", () => pm.expect(body.reviews.map(r => r._id)).to.include(pm.collectionVariables.get(\"review_id\")));pm.test(\"Average rating is 1-5\", () => pm.expect(body.average_rating).to.be.within(1, 5));pm.test(\"Count matches the list\", () => pm.expect(body.count).to.eql(body.reviews.length));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "One review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Correct review\", () => pm.expect(body._id).to.eql(pm.collectionVariables.get(\"review_id\")));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/{{review_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "One review - bad ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/xyz",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "xyz"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "One review - not found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/000000000000000000000000",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "000000000000000000000000"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reviews - station not found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/ST999/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "ST999",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit review - someone else's (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 1,\n  \"comment\": \"Admin should not be able to edit this\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/{{review_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit review - invalid stars (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 0,\n  \"comment\": \"Zero stars\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/{{review_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit my review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Stars updated\", () => pm.expect(body.review.stars).to.eql(5));pm.test(\"Marked as edited\", () => pm.expect(body.review.edited_at).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 5,\n  \"comment\": \"Postman test - updated, even better the second time\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/{{review_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Station shows rating",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Has a review count\", () => pm.expect(body.review_count).to.be.above(0));pm.test(\"Has an average rating\", () => pm.expect(body.average_rating).to.be.within(1, 5));pm.test(\"Raw reviews are not sent with the station\", () => pm.expect(body.reviews).to.be.undefined);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Bookings",
+      "item": [
+        {
+          "name": "My bookings - no token (401)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const iso = mins => new Date(Date.now() + mins * 60000).toISOString();",
+                  "pm.collectionVariables.set(\"time_past\", iso(-24 * 60));",
+                  "pm.collectionVariables.set(\"time_too_soon\", iso(5));",
+                  "pm.collectionVariables.set(\"time_too_far\", iso(8 * 24 * 60));",
+                  "pm.collectionVariables.set(\"time_day1\", iso(24 * 60));",
+                  "pm.collectionVariables.set(\"time_day1_plus30\", iso(24 * 60 + 30));",
+                  "pm.collectionVariables.set(\"time_day2\", iso(2 * 24 * 60));",
+                  "pm.collectionVariables.set(\"time_day3\", iso(3 * 24 * 60));",
+                  "pm.collectionVariables.set(\"time_day4\", iso(4 * 24 * 60));"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/mine",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_day1}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - yesterday (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));",
+                  "pm.test(\"Says you can't book in the past\", () => pm.expect(pm.response.json().error).to.include(\"past\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_past}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - less than 15 minutes ahead (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_too_soon}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - more than 7 days ahead (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_too_far}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - not a date (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"next tuesday\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - invalid bike type (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_day1}}\",\n  \"bike_type\": \"scooter\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - bad station ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"ABC\",\n  \"start_at\": \"{{time_day1}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - station not found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"ST999\",\n  \"start_at\": \"{{time_day1}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book - missing start time (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book for tomorrow",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Upcoming\", () => pm.expect(body.booking.status).to.eql(\"upcoming\"));pm.test(\"Station name saved\", () => pm.expect(body.booking.station_name).to.be.a(\"string\"));pm.test(\"Bike type saved\", () => pm.expect(body.booking.bike_type).to.eql(\"standard\"));pm.collectionVariables.set(\"booking_id\", body.booking.booking_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_day1}}\",\n  \"bike_type\": \"standard\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book within an hour of it (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_day1_plus30}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book for the day after",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.collectionVariables.set(\"booking_id2\", body.booking.booking_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_day2}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book a third ride",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.collectionVariables.set(\"booking_id3\", body.booking.booking_id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_day3}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book a fourth ride - limit is 3 (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"start_at\": \"{{time_day4}}\",\n  \"bike_type\": \"any\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My bookings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Three upcoming\", () => pm.expect(body.upcoming.length).to.eql(3));pm.test(\"Soonest first\", () => pm.expect(body.upcoming[0].booking_id).to.eql(pm.collectionVariables.get(\"booking_id\")));pm.test(\"Not collectable yet\", () => pm.expect(body.upcoming[0].can_collect).to.be.false);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/mine",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Collect too early (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));",
+                  "pm.test(\"Says it is too early\", () => pm.expect(pm.response.json().error).to.include(\"Too early\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/{{booking_id}}/collect",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "{{booking_id}}",
+                "collect"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel - another user's booking (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanic_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/{{booking_id}}/cancel",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "{{booking_id}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel - bad booking ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/XYZ/cancel",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "XYZ",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel - booking not found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/B99999/cancel",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "B99999",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Cancelled\", () => pm.expect(body.message).to.include(\"cancelled\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/{{booking_id}}/cancel",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "{{booking_id}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel again (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/{{booking_id}}/cancel",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "{{booking_id}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Collect a cancelled booking (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/{{booking_id}}/collect",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "{{booking_id}}",
+                "collect"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin can cancel any booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/{{booking_id2}}/cancel",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "{{booking_id2}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel the third booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/{{booking_id3}}/cancel",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "{{booking_id3}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My bookings - all in the past list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"None upcoming\", () => pm.expect(body.upcoming.length).to.eql(0));pm.test(\"Three cancelled\", () => pm.expect(body.past.filter(b => b.status === \"cancelled\").length).to.eql(3));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/mine",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Admin and mechanic",
+      "item": [
+        {
+          "name": "All reviews (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"5 on the page\", () => pm.expect(body.data.length).to.eql(5));pm.test(\"Has a summary\", () => pm.expect(body.summary).to.have.keys(\"average_rating\", \"by_stars\", \"lowest_rated_stations\"));pm.test(\"Newest first\", () => pm.expect(new Date(body.data[0].created_at) >= new Date(body.data[1].created_at)).to.be.true);const low = body.summary.lowest_rated_stations;pm.test(\"Lowest rated sorted\", () => pm.expect(low[0].average_rating).to.be.at.most(low[low.length - 1].average_rating));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/reviews?ps=5",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "ps",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reviews with 2 stars or fewer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"All 2 stars or fewer\", () => body.data.forEach(r => pm.expect(r.stars).to.be.at.most(2)));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/reviews?max_stars=2&ps=50",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "max_stars",
+                  "value": "2"
+                },
+                {
+                  "key": "ps",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search reviews",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Finds the test review\", () => pm.expect(body.data.map(r => r.review_id)).to.include(pm.collectionVariables.get(\"review_id\")));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/reviews?search=postman%20test",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "postman%20test"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reviews - max_stars out of range (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/reviews?max_stars=9",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "max_stars",
+                  "value": "9"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reviews - max_stars not a number (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/reviews?max_stars=abc",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "max_stars",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "All reviews - rider (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/reviews",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete review - another rider (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanic_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/{{review_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete review (admin moderation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/{{review_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deleted review (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/{{station_id}}/reviews/{{review_id}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "{{station_id}}",
+                "reviews",
+                "{{review_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolved faults (mechanic)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"All resolved\", () => body.data.forEach(r => pm.expect(r.status).to.eql(\"resolved\")));pm.test(\"Most recently fixed first\", () => pm.expect(new Date(body.data[0].resolved_at) >= new Date(body.data[1].resolved_at)).to.be.true);pm.test(\"Shows time to fix\", () => pm.expect(body.data[0].hours_to_fix).to.be.a(\"number\"));pm.test(\"Notes are counted, not sent\", () => { pm.expect(body.data[0].note_count).to.be.a(\"number\"); pm.expect(body.data[0].notes).to.be.undefined; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanic_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/resolved?ps=10",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "resolved"
+              ],
+              "query": [
+                {
+                  "key": "ps",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolved faults - brakes only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Only brakes\", () => body.data.forEach(r => pm.expect(r.issue_type).to.eql(\"brakes\")));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/resolved?issue_type=brakes",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "resolved"
+              ],
+              "query": [
+                {
+                  "key": "issue_type",
+                  "value": "brakes"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolved faults - my repairs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"All fixed by me\", () => body.data.forEach(r => pm.expect(r.assigned_to).to.eql(pm.collectionVariables.get(\"mechanic_id\"))));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanic_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/resolved?mine=true&ps=50",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "resolved"
+              ],
+              "query": [
+                {
+                  "key": "mine",
+                  "value": "true"
+                },
+                {
+                  "key": "ps",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolved faults - invalid issue type (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanic_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/resolved?issue_type=wings",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "resolved"
+              ],
+              "query": [
+                {
+                  "key": "issue_type",
+                  "value": "wings"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolved faults - rider (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/resolved",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "resolved"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rebalancing gives station IDs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();const moves = body.suggested_moves;pm.test(\"There are suggested moves\", () => pm.expect(moves.length).to.be.above(0));pm.test(\"Moves have from_id and to_id\", () => moves.forEach(m => { pm.expect(m.from_id).to.match(/^ST\\d+$/); pm.expect(m.to_id).to.match(/^ST\\d+$/); }));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/rebalancing?low=20&high=85",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "rebalancing"
+              ],
+              "query": [
+                {
+                  "key": "low",
+                  "value": "20"
+                },
+                {
+                  "key": "high",
+                  "value": "85"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Log out test rider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "const body = pm.response.json();pm.test(\"Logged out\", () => pm.expect(body.message).to.eql(\"Logged out\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/logout",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Use token after logging out (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Response time under 2s\", () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+                  "pm.test(\"Error message is returned\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{rider_token}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bookings/mine",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bookings",
+                "mine"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "test_email",
+      "value": ""
+    },
+    {
+      "key": "rider_token",
+      "value": ""
+    },
+    {
+      "key": "rider_id",
+      "value": ""
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "mechanic_token",
+      "value": ""
+    },
+    {
+      "key": "mechanic_id",
+      "value": ""
+    },
+    {
+      "key": "station_id",
+      "value": ""
+    },
+    {
+      "key": "bike_id",
+      "value": ""
+    },
+    {
+      "key": "pass_id",
+      "value": ""
+    },
+    {
+      "key": "rental_id",
+      "value": ""
+    },
+    {
+      "key": "review_id",
+      "value": ""
+    },
+    {
+      "key": "booking_id",
+      "value": ""
+    },
+    {
+      "key": "booking_id2",
+      "value": ""
+    },
+    {
+      "key": "booking_id3",
+      "value": ""
+    },
+    {
+      "key": "time_past",
+      "value": ""
+    },
+    {
+      "key": "time_too_soon",
+      "value": ""
+    },
+    {
+      "key": "time_too_far",
+      "value": ""
+    },
+    {
+      "key": "time_day1",
+      "value": ""
+    },
+    {
+      "key": "time_day1_plus30",
+      "value": ""
+    },
+    {
+      "key": "time_day2",
+      "value": ""
+    },
+    {
+      "key": "time_day3",
+      "value": ""
+    },
+    {
+      "key": "time_day4",
+      "value": ""
+    },
+    {
+      "key": "auth_password_17bg",
+      "secret": true
+    },
+    {
+      "key": "auth_password_0111",
+      "secret": true
+    },
+    {
+      "key": "auth_password_125v",
+      "secret": true
+    }
+  ]
+}
