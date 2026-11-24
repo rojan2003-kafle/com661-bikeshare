@@ -9,6 +9,14 @@
       </div>
     </div>
   
+    <form class="d-flex gap-2 mb-3" style="max-width: 420px;" (submit)="$event.preventDefault(); findRide(rideId.value)">
+      <input #rideId class="form-control form-control-sm" placeholder="Find a ride by ID, e.g. R01565">
+      <button class="btn btn-outline-success btn-sm text-nowrap">Open ride</button>
+    </form>
+  
+    @if (message()) {
+      <div class="alert alert-success">{{ message() }}</div>
+    }
     @if (error()) {
       <div class="alert alert-danger">{{ error() }}</div>
     }
@@ -148,7 +156,7 @@
         <div class="table-responsive">
           <table class="table table-sm mb-0">
             <thead class="table-light">
-              <tr><th>From (too full)</th><th>To (too empty)</th><th class="text-end">Bikes</th><th class="text-end">Distance</th></tr>
+              <tr><th>From (too full)</th><th>To (too empty)</th><th class="text-end">Bikes</th><th class="text-end">Distance</th><th></th></tr>
             </thead>
             <tbody>
               @for (m of rb.suggested_moves; track $index) {
@@ -157,9 +165,14 @@
                   <td>{{ m.to }}</td>
                   <td class="text-end">{{ m.bikes }}</td>
                   <td class="text-end">{{ m.distance_km }} km</td>
+                  <td class="text-end">
+                    <button class="btn btn-success btn-sm" [disabled]="movingIndex() !== null" (click)="moveBikes(m, $index)">
+                      {{ movingIndex() === $index ? 'Moving…' : 'Move bikes' }}
+                    </button>
+                  </td>
                 </tr>
               } @empty {
-                <tr><td colspan="4" class="text-muted">Every station is balanced.</td></tr>
+                <tr><td colspan="5" class="text-muted">Every station is balanced.</td></tr>
               }
             </tbody>
           </table>

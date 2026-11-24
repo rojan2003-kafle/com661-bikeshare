@@ -1,0 +1,103 @@
+<div class="container mt-4 mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 class="mb-0">Manage stations</h1>
+      <button class="btn btn-success" (click)="startAdd()">+ Add station</button>
+    </div>
+  
+    @if (message()) {
+      <div class="alert alert-success">{{ message() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+  
+    @if (showForm()) {
+      <form class="card card-body mb-4" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <h5 class="mb-3">{{ editingId() ? 'Edit station ' + editingId() : 'New station' }}</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Name</label>
+            <input class="form-control" formControlName="name" placeholder="e.g. Market Street, Soho" [class.is-invalid]="show('name')">
+            <div class="invalid-feedback">3–100 characters.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Address</label>
+            <input class="form-control" formControlName="address" placeholder="e.g. 12 Market Street, Soho, London W1 2AB" [class.is-invalid]="show('address')">
+            <div class="invalid-feedback">5–200 characters.</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Latitude</label>
+            <input type="number" step="0.000001" class="form-control" formControlName="lat" placeholder="51.5073" [class.is-invalid]="show('lat')">
+            <div class="invalid-feedback">Must be in London (51.25 to 51.75).</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Longitude</label>
+            <input type="number" step="0.000001" class="form-control" formControlName="lng" placeholder="-0.1276" [class.is-invalid]="show('lng')">
+            <div class="invalid-feedback">Must be in London (-0.55 to 0.35).</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Total docks</label>
+            <input type="number" class="form-control" formControlName="total_docks" [class.is-invalid]="show('total_docks')">
+            <div class="invalid-feedback">A whole number from 1 to 100.</div>
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label">Zone</label>
+            <select class="form-select" formControlName="zone" [class.is-invalid]="show('zone')">
+              <option value="">Choose…</option>
+              <option value="central">Central</option>
+              <option value="inner">Inner</option>
+              <option value="outer">Outer</option>
+            </select>
+            <div class="invalid-feedback">Please choose a zone.</div>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-success">{{ editingId() ? 'Save changes' : 'Create station' }}</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">Cancel</button>
+        </div>
+      </form>
+    }
+  
+    <form class="d-flex gap-2 mb-3" (submit)="$event.preventDefault(); search(searchBox.value)">
+      <input #searchBox class="form-control" placeholder="Search by name, area or postcode">
+      <button class="btn btn-outline-success">Search</button>
+    </form>
+  
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th><th>Name</th><th>Zone</th>
+            <th class="text-end">Docked / total</th><th class="text-end">Available</th><th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of stations(); track s.station_id) {
+            <tr>
+              <td>{{ s.station_id }}</td>
+              <td>{{ s.name }}</td>
+              <td class="text-capitalize">{{ s.zone }}</td>
+              <td class="text-end">{{ s.bikes_docked }} / {{ s.total_docks }}</td>
+              <td class="text-end">{{ s.bikes_available }}</td>
+              <td class="text-end text-nowrap">
+                <button class="btn btn-outline-primary btn-sm me-1" (click)="startEdit(s)">Edit</button>
+                <button class="btn btn-outline-danger btn-sm" (click)="remove(s)">Delete</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="text-muted">No stations found.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  
+    <div class="row">
+      <div class="col-4">
+        <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>
+      </div>
+      <div class="col-4 text-center align-self-center">Page {{ page() }} of {{ lastPage() }}</div>
+      <div class="col-4 text-end">
+        <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>
+      </div>
+    </div>
+  </div>

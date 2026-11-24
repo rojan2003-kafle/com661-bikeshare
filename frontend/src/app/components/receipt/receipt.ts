@@ -4,6 +4,8 @@ import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { RentalData } from '../../services/rental-data';
 import { StationData } from '../../services/station-data';
+import { AdminData } from '../../services/admin-data';
+import { Auth } from '../../services/auth';
 
 @Component({
   imports: [RouterLink, DatePipe, DecimalPipe, TitleCasePipe],
@@ -16,16 +18,24 @@ export class Receipt {
   payment = signal<any>(null);
   fromName = signal('');
   toName = signal('');
+  message = signal('');
   error = signal('');
+  rentalId = '';
 
   constructor(private route: ActivatedRoute,
               private rentalData: RentalData,
-              private stationData: StationData) { }
+              private stationData: StationData,
+              private adminData: AdminData,
+              public auth: Auth) { }
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id') || '';
+    this.rentalId = this.route.snapshot.paramMap.get('id') || '';
+    this.load();
+  }
+
+  load() {
     // load the ride and its payment at the same time
-    forkJoin({ rental: this.rentalData.getRental(id), payment: this.rentalData.getPayment(id) })
+    forkJoin({ rental: this.rentalData.getRental(this.rentalId), payment: this.rentalData.getPayment(this.rentalId) })
       .subscribe({
         next: result => {
           this.rental.set(result.rental);
@@ -37,8 +47,24 @@ export class Receipt {
               .subscribe(s => this.toName.set(s.name));
           }
         },
-        error: err => this.error.set(err.error?.error || 'Could not load this receipt')
+        error: err => this.error.set(err.error?.error || 'Could not load this ride')   // e.g. not found
       });
+  }
+
+  // admins only - POST /payments/<id>/refund
+  refund() {
+    if (!confirm(`Refund £${this.payment().total_cost.toFixed(2)} for ${this.rentalId}?`)) {
+      return;
+    }
+    this.message.set('');
+    this.error.set('');
+    this.adminData.refund(this.rentalId).subscribe({
+      next: response => {
+        this.message.set(response.message);         // "Payment refunded"
+        this.load();
+      },
+      error: err => this.error.set(err.error?.error || 'Could not refund this payment')
+    });
   }
 
   print() {

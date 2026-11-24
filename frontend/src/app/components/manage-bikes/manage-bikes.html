@@ -1,0 +1,140 @@
+<div class="container mt-4 mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 class="mb-0">Manage bikes</h1>
+      <button class="btn btn-success" (click)="startAdd()">+ Add bike</button>
+    </div>
+  
+    @if (message()) {
+      <div class="alert alert-success">{{ message() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+  
+    <!-- add a bike -->
+    @if (adding()) {
+      <form class="card card-body mb-4" [formGroup]="addForm" (ngSubmit)="saveNew()" novalidate>
+        <h5 class="mb-3">New bike</h5>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Type</label>
+            <select class="form-select" formControlName="type">
+              <option value="standard">Standard</option>
+              <option value="electric">Electric</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Station ID</label>
+            <input class="form-control" formControlName="station_id" placeholder="e.g. ST001" [class.is-invalid]="showAdd('station_id')">
+            <div class="invalid-feedback">Use a station ID like ST001.</div>
+          </div>
+          @if (addForm.value.type === 'electric') {
+            <div class="col-md-4">
+              <label class="form-label">Battery %</label>
+              <input type="number" class="form-control" formControlName="battery_level" [class.is-invalid]="showAdd('battery_level')">
+              <div class="invalid-feedback">A whole number from 0 to 100.</div>
+            </div>
+          }
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-success">Add bike</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="adding.set(false)">Cancel</button>
+        </div>
+      </form>
+    }
+  
+    <!-- filters -->
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <select #fStatus class="form-select w-auto" (change)="setFilter('status', fStatus.value)">
+        <option value="">Any status</option>
+        <option value="available">Available</option>
+        <option value="in_use">In use</option>
+        <option value="reserved">Reserved</option>
+        <option value="under_repair">Under repair</option>
+      </select>
+      <select #fType class="form-select w-auto" (change)="setFilter('type', fType.value)">
+        <option value="">Any type</option>
+        <option value="standard">Standard</option>
+        <option value="electric">Electric</option>
+      </select>
+      <input #fStation class="form-control w-auto" placeholder="Station ID, e.g. ST001" (change)="setFilter('station_id', fStation.value.trim().toUpperCase())">
+      <input #fBattery type="number" class="form-control w-auto" placeholder="Min battery %" (change)="setFilter('min_battery', fBattery.value)">
+      <span class="align-self-center text-muted small ms-auto">{{ total() }} bike(s)</span>
+    </div>
+  
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr><th>Bike</th><th>Type</th><th>Station</th><th>Battery</th><th>Status</th><th class="text-end">Actions</th></tr>
+        </thead>
+        <tbody>
+          @for (b of bikes(); track b.bike_id) {
+            <tr>
+              <td>{{ b.bike_id }}</td>
+              <td class="text-capitalize">{{ b.type }}</td>
+              <td>{{ b.station_id || '— on a ride' }}</td>
+              <td>
+                @if (b.type === 'electric') {
+                  <span class="badge {{ batteryCss(b.battery_level) }}">{{ b.battery_level }}%</span>
+                } @else {
+                  <span class="text-muted">–</span>
+                }
+              </td>
+              <td><span class="badge {{ statusCss(b.status) }}">{{ statusText(b.status) }}</span></td>
+              <td class="text-end text-nowrap">
+                @if (b.status === 'in_use' || b.status === 'reserved') {
+                  <small class="text-muted">busy</small>
+                } @else {
+                  <button class="btn btn-outline-primary btn-sm me-1" (click)="startEdit(b)">Edit</button>
+                  <button class="btn btn-outline-danger btn-sm" (click)="remove(b)">Delete</button>
+                }
+              </td>
+            </tr>
+            @if (editingId() === b.bike_id) {
+              <tr>
+                <td colspan="6" class="bg-light">
+                  <form class="row g-2 align-items-end" [formGroup]="editForm" (ngSubmit)="saveEdit(b)" novalidate>
+                    <div class="col-sm-4">
+                      <label class="form-label small">Move to station</label>
+                      <input class="form-control form-control-sm" formControlName="station_id" [class.is-invalid]="showEdit('station_id')">
+                      <div class="invalid-feedback">Use a station ID like ST001.</div>
+                    </div>
+                    <div class="col-sm-3">
+                      <label class="form-label small">Status</label>
+                      <select class="form-select form-select-sm" formControlName="status">
+                        <option value="available">Available</option>
+                        <option value="under_repair">Under repair</option>
+                      </select>
+                    </div>
+                    @if (b.type === 'electric') {
+                      <div class="col-sm-2">
+                        <label class="form-label small">Battery %</label>
+                        <input type="number" class="form-control form-control-sm" formControlName="battery_level" [class.is-invalid]="showEdit('battery_level')">
+                        <div class="invalid-feedback">0–100</div>
+                      </div>
+                    }
+                    <div class="col-sm-3 text-end">
+                      <button type="submit" class="btn btn-success btn-sm me-1">Save</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="editingId.set(null)">Cancel</button>
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr><td colspan="6" class="text-muted">No bikes match these filters.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  
+    <div class="row">
+      <div class="col-4">
+        <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>
+      </div>
+      <div class="col-4 text-center align-self-center">Page {{ page() }} of {{ lastPage() }}</div>
+      <div class="col-4 text-end">
+        <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>
+      </div>
+    </div>
+  </div>

@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { forkJoin } from 'rxjs';
 import { AdminData } from '../../services/admin-data';
@@ -15,7 +16,9 @@ export class AdminDashboard {
   revenue = signal<any>(null);
   analytics = signal<any>(null);
   rebalancing = signal<any>(null);
+  message = signal('');
   error = signal('');
+  movingIndex = signal<number | null>(null);     // which suggested move is running
 
   periods = [
     { days: 7, label: '7 days' },
@@ -24,14 +27,11 @@ export class AdminDashboard {
     { days: 365, label: '1 year' }
   ];
 
-  constructor(private adminData: AdminData) { }
+  constructor(private adminData: AdminData, private router: Router) { }
 
   ngOnInit() {
     this.load();
-    this.adminData.getRebalancing().subscribe({
-      next: response => this.rebalancing.set(response),
-      error: err => this.error.set(err.error?.error || 'Could not load rebalancing')
-    });
+    this.loadRebalancing();
   }
 
   // revenue and analytics follow the period buttons; short periods are shown per day
@@ -50,9 +50,64 @@ export class AdminDashboard {
     });
   }
 
+  loadRebalancing() {
+    this.adminData.getRebalancing().subscribe({
+      next: response => this.rebalancing.set(response),
+      error: err => this.error.set(err.error?.error || 'Could not load rebalancing')
+    });
+  }
+
   setDays(days: number) {
     this.days.set(days);
     this.load();
+  }
+
+  // ---------- find a ride by its ID (opens the receipt, where admins can refund) ----------
+  findRide(id: string) {
+    const rentalId = id.trim().toUpperCase();
+    if (!/^R\d{3,6}$/.test(rentalId)) {
+      this.error.set('Enter a rental ID like R01565');
+      return;
+    }
+    this.router.navigate(['/receipt', rentalId]);
+  }
+
+  // ---------- do a suggested move: take available bikes from the full station to the empty one ----------
+  moveBikes(move: any, index: number) {
+    if (!confirm(`Move ${move.bikes} bike(s) from ${move.from} to ${move.to}?`)) {
+      return;
+    }
+    this.message.set('');
+    this.error.set('');
+    this.movingIndex.set(index);
+    this.adminData.getBikes(1, move.bikes, { station_id: move.from_id, status: 'available' }).subscribe({
+      next: response => {
+        const bikes = response.data;
+        if (bikes.length === 0) {
+          this.error.set(`No available bikes at ${move.from} right now`);
+          this.movingIndex.set(null);
+          return;
+        }
+        // PUT /bikes/<id> with the new station_id moves each bike (the API checks there is a free dock)
+        forkJoin(bikes.map((b: any) => this.adminData.editBike(b.bike_id, { station_id: move.to_id })))
+          .subscribe({
+            next: () => {
+              this.message.set(`Moved ${bikes.length} bike(s) from ${move.from} to ${move.to}`);
+              this.movingIndex.set(null);
+              this.loadRebalancing();        // the suggestions update straight away
+            },
+            error: err => {
+              this.error.set(err.error?.error || 'Some bikes could not be moved');
+              this.movingIndex.set(null);
+              this.loadRebalancing();
+            }
+          });
+      },
+      error: err => {
+        this.error.set(err.error?.error || 'Could not load the bikes to move');
+        this.movingIndex.set(null);
+      }
+    });
   }
 
   // ---------- turn the API's lists into {label, value} rows for the bar chart ----------

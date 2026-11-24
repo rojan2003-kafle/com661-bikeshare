@@ -124,6 +124,7 @@ def rebalancing():
                 continue
             lng2, lat2 = dst["location"]["coordinates"]
             moves.append({"from": src["name"], "to": dst["name"], "bikes": qty,
+                          "from_id": src["station_id"], "to_id": dst["station_id"],
                           "distance_km": round(haversine_km(lat1, lng1, lat2, lng2), 2)})
             spare[src["station_id"]] -= qty
             need[dst["station_id"]] -= qty

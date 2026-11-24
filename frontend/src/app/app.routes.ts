@@ -1,3 +1,5 @@
+import { ManageStations } from './components/manage-stations/manage-stations';
+import { ManageBikes } from './components/manage-bikes/manage-bikes';
 import { AdminDashboard } from './components/admin-dashboard/admin-dashboard';
 import { Faults } from './components/faults/faults';
 import { Fault } from './components/faults/fault/fault';
@@ -24,6 +26,8 @@ export const routes: Routes = [
   { path: 'plans', component: Plans },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
+  { path: 'manage/stations', component: ManageStations, canActivate: [authGuard], data: { roles: ['admin'] } },
+  { path: 'manage/bikes', component: ManageBikes, canActivate: [authGuard], data: { roles: ['admin'] } },
 
   // logged in
   { path: 'profile', component: Profile, canActivate: [authGuard] },
