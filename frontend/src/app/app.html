@@ -23,6 +23,11 @@
             <a class="nav-link" routerLink="/history" routerLinkActive="active">History</a>
           </li>
         }
+        @if (u.role === 'admin') {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+          </li>
+        }
         @if (u.role === 'mechanic' || u.role === 'admin') {
           <li class="nav-item">
             <a class="nav-link" routerLink="/faults" routerLinkActive="active">Faults</a>

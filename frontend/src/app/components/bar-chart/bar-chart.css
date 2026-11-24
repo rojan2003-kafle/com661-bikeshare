@@ -1,0 +1,71 @@
+.plot {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;                      /* thin gap between bars */
+    height: 180px;
+    padding-top: 1.4rem;           /* room for the value above the tallest bar */
+    border-bottom: 1px solid #dee2e6;
+  }
+  .col-bar {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    outline: none;
+  }
+  .bar {
+    background: #3d8b57;           /* brand green */
+    border-radius: 4px 4px 0 0;    /* rounded top, flat on the baseline */
+  }
+  .col-bar:hover .bar,
+  .col-bar:focus .bar {
+    background: #2c6b42;           /* darker on hover / keyboard focus */
+  }
+  .peak {
+    font-size: 0.75rem;
+    text-align: center;
+    color: #495057;
+    white-space: nowrap;
+  }
+  .tip {
+    display: none;
+    position: absolute;
+    top: -1.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #212529;
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .col-bar:hover .tip,
+  .col-bar:focus .tip {
+    display: block;
+  }
+  .labels {
+    display: flex;
+    gap: 2px;
+    font-size: 0.7rem;
+    color: #6c757d;
+    margin-top: 2px;
+  }
+  .labels span {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+    overflow: visible;
+  }
+  /* keep bars a sensible width when there are only a few */
+.plot,
+.labels {
+  justify-content: center;
+}
+.col-bar,
+.labels span {
+  max-width: 72px;
+}

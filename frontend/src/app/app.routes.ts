@@ -1,3 +1,4 @@
+import { AdminDashboard } from './components/admin-dashboard/admin-dashboard';
 import { Faults } from './components/faults/faults';
 import { Fault } from './components/faults/fault/fault';
 import { Receipt } from './components/receipt/receipt';
@@ -36,5 +37,7 @@ export const routes: Routes = [
     // mechanics and admins
     { path: 'faults', component: Faults, canActivate: [authGuard], data: { roles: ['mechanic', 'admin'] } },
     { path: 'faults/:id', component: Fault, canActivate: [authGuard], data: { roles: ['mechanic', 'admin'] } },
+      // admins only
+  { path: 'dashboard', component: AdminDashboard, canActivate: [authGuard], data: { roles: ['admin'] } },
   { path: '**', redirectTo: '' }
 ];
