@@ -1,0 +1,89 @@
+<div class="container mt-4 mb-5">
+    <h1 class="mb-3">Reviews</h1>
+  
+    @if (message()) {
+      <div class="alert alert-success">{{ message() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+  
+    <div class="row g-3">
+      <div class="col-lg-8">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <select #stars class="form-select w-auto" (change)="setMaxStars(stars.value)">
+            <option value="">All ratings</option>
+            <option value="2">2 stars or fewer</option>
+            <option value="1">1 star only</option>
+          </select>
+          <form class="d-flex gap-2 flex-grow-1" (submit)="$event.preventDefault(); search(searchBox.value)">
+            <input #searchBox class="form-control" placeholder="Search comment, reviewer or station">
+            <button class="btn btn-outline-success">Search</button>
+          </form>
+          <span class="align-self-center text-muted small">{{ total() }} review(s)</span>
+        </div>
+  
+        <ul class="list-group mb-3">
+          @for (r of reviews(); track r.review_id) {
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                  <span class="stars me-2">{{ starText(r.stars) }}</span>
+                  <strong>{{ r.name }}</strong>
+                  <span class="text-muted small"> on </span>
+                  <a [routerLink]="['/stations', r.station_id]">{{ r.station_name }}</a>
+                </div>
+                <span class="badge {{ starsCss(r.stars) }}">{{ r.stars }} / 5</span>
+              </div>
+              <p class="mb-1 mt-1">{{ r.comment }}</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">{{ r.created_at | date:'d MMM yyyy, HH:mm' }} · {{ r.user_id }}</small>
+                <button class="btn btn-outline-danger btn-sm" (click)="remove(r)">Delete</button>
+              </div>
+            </li>
+          } @empty {
+            <li class="list-group-item text-muted">No reviews match.</li>
+          }
+        </ul>
+  
+        <div class="row">
+          <div class="col-4">
+            <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>
+          </div>
+          <div class="col-4 text-center align-self-center">Page {{ page() }} of {{ lastPage() }}</div>
+          <div class="col-4 text-end">
+            <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>
+          </div>
+        </div>
+      </div>
+  
+      <div class="col-lg-4">
+        @if (summary(); as s) {
+          <div class="card card-body mb-3">
+            <small class="text-muted">Average rating</small>
+            <div class="fs-3 fw-bold">
+              @if (s.average_rating) { {{ s.average_rating }} <span class="stars fs-5">★</span> } @else { – }
+            </div>
+          </div>
+  
+          <div class="card card-body mb-3">
+            <app-bar-chart title="Reviews by rating" [rows]="starRows()" />
+          </div>
+  
+          <div class="card mb-3">
+            <div class="card-header fw-bold">Lowest-rated stations</div>
+            <ul class="list-group list-group-flush small">
+              @for (st of s.lowest_rated_stations; track st.station_id) {
+                <li class="list-group-item d-flex justify-content-between">
+                  <a [routerLink]="['/stations', st.station_id]">{{ st.name }}</a>
+                  <span><span class="badge {{ starsCss(st.average_rating) }}">{{ st.average_rating }}</span> · {{ st.reviews }}</span>
+                </li>
+              } @empty {
+                <li class="list-group-item text-muted">No reviews yet.</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </div>
+  </div>

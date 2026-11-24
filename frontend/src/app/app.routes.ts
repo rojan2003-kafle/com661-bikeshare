@@ -1,3 +1,4 @@
+import { AdminReviews } from './components/admin-reviews/admin-reviews';
 import { ManageStations } from './components/manage-stations/manage-stations';
 import { ManageBikes } from './components/manage-bikes/manage-bikes';
 import { AdminDashboard } from './components/admin-dashboard/admin-dashboard';
@@ -28,6 +29,7 @@ export const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'manage/stations', component: ManageStations, canActivate: [authGuard], data: { roles: ['admin'] } },
   { path: 'manage/bikes', component: ManageBikes, canActivate: [authGuard], data: { roles: ['admin'] } },
+  { path: 'manage/reviews', component: AdminReviews, canActivate: [authGuard], data: { roles: ['admin'] } },
 
   // logged in
   { path: 'profile', component: Profile, canActivate: [authGuard] },

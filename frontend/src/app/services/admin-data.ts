@@ -59,6 +59,13 @@ export class AdminData {
   deleteBike(bikeId: string) {
     return this.http.delete(`${this.apiUrl}/bikes/${bikeId}`);
   }
+    // ---------- reviews (moderation) ----------
+    getAllReviews(page: number, maxStars: string = '', search: string = '') {
+      let url = `${this.apiUrl}/admin/reviews?pn=${page}&ps=10`;
+      if (maxStars) url += `&max_stars=${maxStars}`;
+      if (search) url += `&search=${encodeURIComponent(search)}`;
+      return this.http.get<any>(url);
+    }
 
   // ---------- payments ----------
   refund(rentalId: string) {
