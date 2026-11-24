@@ -15,3 +15,4 @@ maintenance = db.maintenance_reports
 blacklist = db.blacklist        # tokens of users who logged out
 counters = db.counters          # for readable IDs like U151
 passes = db.passes             # bought ride passes and subscriptions
+bookings = db.bookings           # rides booked for a future date and time

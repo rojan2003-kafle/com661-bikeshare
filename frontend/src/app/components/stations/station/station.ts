@@ -1,3 +1,4 @@
+import { BookLater } from '../../book-later/book-later';
 import { Component, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
@@ -9,7 +10,7 @@ import { Auth } from '../../../services/auth';
 import { ReportProblem } from '../../report-problem/report-problem';
 
 @Component({
-  imports: [RouterLink, ReactiveFormsModule, DatePipe, ReportProblem],
+  imports: [RouterLink, ReactiveFormsModule, DatePipe, ReportProblem, BookLater],
   selector: 'app-station',
   styleUrl: './station.css',
   templateUrl: './station.html',

@@ -3,9 +3,11 @@ import { RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { RentalData } from '../../services/rental-data';
 import { ReviewData } from '../../services/review-data';
+import { StationData } from '../../services/station-data';
+import { MyBookings } from '../my-bookings/my-bookings';
 
 @Component({
-  imports: [RouterLink, ReactiveFormsModule],
+imports: [RouterLink, ReactiveFormsModule, MyBookings],
   selector: 'app-my-ride',
   styleUrl: './my-ride.css',
   templateUrl: './my-ride.html',
@@ -19,6 +21,7 @@ export class MyRide {
   stations = signal<any[]>([]);          // for the return dropdown
   suggestions = signal<any[]>([]);       // nearby stations if the chosen one is full
   private timer: any;
+  expiredBikeId = signal<string | null>(null);   // shows "Reserve again" when a reservation runs out
 
   // "How was your ride?" pop-up
   showRating = signal(false);
@@ -29,8 +32,8 @@ export class MyRide {
     comment: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(500)])
   });
 
-  constructor(private rentalData: RentalData, private reviewData: ReviewData) { }
-
+  constructor(private rentalData: RentalData, private reviewData: ReviewData,
+    private stationData: StationData) { }
   ngOnInit() {
     this.loadCurrent();
   }
@@ -66,6 +69,7 @@ export class MyRide {
       if (this.secondsLeft() <= 1) {
         clearInterval(this.timer);
         this.secondsLeft.set(0);
+        this.expiredBikeId.set(this.rental()?.bike_id);   // remember which bike it was
         this.loadCurrent();          // the API expires it, so this shows "no ride"
       } else {
         this.secondsLeft.set(this.secondsLeft() - 1);
@@ -125,7 +129,27 @@ export class MyRide {
       error: (err: any) => this.error.set(err.error?.error || 'Something went wrong')
     });
   }
+  // the 10-minute reservation ran out - try to reserve the same bike again
+  reserveAgain() {
+    const bikeId = this.expiredBikeId();
+    if (!bikeId) return;
+    this.clearMessages();
+    this.stationData.reserveBike(bikeId).subscribe({
+      next: (response: any) => {
+        this.expiredBikeId.set(null);
+        this.message.set(response.message || `Bike ${bikeId} is reserved again`);
+        this.loadCurrent();
+      },
+      error: (err: any) => this.error.set(err.error?.error || 'That bike is no longer free - choose another')
+    });
+  }
 
+  // a booking was collected, so it is now a normal reservation
+  onCollected(bookingId: string) {
+    this.clearMessages();
+    this.expiredBikeId.set(null);
+    this.loadCurrent();
+  }
   // ---------- "How was your ride?" ----------
   openRating(stationId: string) {
     const station = this.stations().find(s => s.station_id === stationId);

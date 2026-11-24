@@ -1,0 +1,48 @@
+<div class="card mb-4">
+    <div class="card-header fw-bold">My bookings</div>
+    <div class="card-body">
+      @if (message()) {
+        <div class="alert alert-success py-2">{{ message() }}</div>
+      }
+      @if (error()) {
+        <div class="alert alert-danger py-2">{{ error() }}</div>
+      }
+  
+      <ul class="list-group mb-3">
+        @for (b of upcoming(); track b.booking_id) {
+          <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>
+              <strong>{{ b.start_at | date:'EEE d MMM, HH:mm' }}</strong> · {{ b.station_name }}
+              <span class="text-muted small text-capitalize">· {{ b.bike_type }} bike · {{ b.booking_id }}</span>
+            </span>
+            <span>
+              @if (b.can_collect) {
+                <button class="btn btn-success btn-sm me-1" (click)="collect(b)">Collect now</button>
+              } @else {
+                <span class="badge text-bg-info me-2">Upcoming</span>
+              }
+              <button class="btn btn-outline-danger btn-sm" (click)="cancel(b)">Cancel</button>
+            </span>
+          </li>
+        } @empty {
+          <li class="list-group-item text-muted">
+            No upcoming bookings. Book one from any <a routerLink="/stations">station's page</a>.
+          </li>
+        }
+      </ul>
+  
+      @if (past().length) {
+        <details class="small">
+          <summary class="text-muted">Past bookings</summary>
+          <ul class="list-group mt-2">
+            @for (b of past(); track b.booking_id) {
+              <li class="list-group-item d-flex justify-content-between">
+                <span>{{ b.start_at | date:'d MMM, HH:mm' }} · {{ b.station_name }}</span>
+                <span class="badge text-capitalize {{ statusCss(b.status) }}">{{ b.status }}</span>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </div>
+  </div>

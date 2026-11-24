@@ -19,7 +19,15 @@
       }
     </div>
   }
-
+  @if (expiredBikeId(); as bikeId) {
+    <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span>Your reservation for bike {{ bikeId }} ran out.</span>
+      <span>
+        <button class="btn btn-warning btn-sm me-1" (click)="reserveAgain()">Reserve again</button>
+        <button class="btn btn-link btn-sm" (click)="expiredBikeId.set(null)">Dismiss</button>
+      </span>
+    </div>
+  }
   @if (loading()) {
     <p class="text-muted">Loading…</p>
   } @else if (rental(); as r) {
@@ -56,8 +64,10 @@
     </div>
   } @else {
     <p>You have no reservation or ride in progress.</p>
-    <a class="btn btn-success" routerLink="/stations">Find a bike</a>
+    <a class="btn btn-success mb-4" routerLink="/stations">Find a bike</a>
   }
+
+  <app-my-bookings (collected)="onCollected($event)" />
 </div>
 
 <!-- "How was your ride?" pop-up, shown after returning a bike -->

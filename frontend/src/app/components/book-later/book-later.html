@@ -1,0 +1,41 @@
+<div class="card card-body mb-4">
+    <h5 class="mb-1">Book for later</h5>
+    <p class="text-muted small mb-3">Choose a time up to 7 days ahead. From 15 minutes before, collect it on My ride.</p>
+  
+    @if (message()) {
+      <div class="alert alert-success py-2">{{ message() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-danger py-2">{{ error() }}</div>
+    }
+  
+    <form class="row g-2 align-items-start" [formGroup]="form" (ngSubmit)="book()" novalidate>
+      <div class="col-sm-6">
+        <label class="form-label small">Date and time</label>
+        <input type="datetime-local" class="form-control" formControlName="start_at"
+               [min]="minLocal()" [max]="maxLocal()" [class.is-invalid]="showError()">
+        @if (showError()) {
+          <div class="invalid-feedback">
+            @switch (true) {
+              @case (!!form.controls.start_at.errors?.['required']) { Please choose a date and time. }
+              @case (!!form.controls.start_at.errors?.['past']) { You can't book a ride in the past. }
+              @case (!!form.controls.start_at.errors?.['tooSoon']) { Please book at least 15 minutes ahead. }
+              @case (!!form.controls.start_at.errors?.['tooFar']) { You can book up to 7 days ahead. }
+            }
+          </div>
+        }
+      </div>
+      <div class="col-sm-3">
+        <label class="form-label small">Bike</label>
+        <select class="form-select" formControlName="bike_type">
+          <option value="any">Any</option>
+          <option value="standard">Standard</option>
+          <option value="electric">Electric</option>
+        </select>
+      </div>
+      <div class="col-sm-3">
+        <label class="form-label small d-none d-sm-block">&nbsp;</label>
+        <button type="submit" class="btn btn-success w-100">Book</button>
+      </div>
+    </form>
+  </div>
