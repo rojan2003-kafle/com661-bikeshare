@@ -3,14 +3,16 @@
     <a class="navbar-brand" routerLink="/">Smart Bike Share London</a>
     <ul class="navbar-nav ms-auto align-items-center">
       <li class="nav-item">
-        <a class="nav-link" routerLink="/" routerLinkActive="active"
-           [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
       </li>
       <li class="nav-item">
         <a class="nav-link" routerLink="/stations" routerLinkActive="active">Stations</a>
       </li>
       <li class="nav-item">
         <a class="nav-link" routerLink="/map" routerLinkActive="active">Map</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/plans" routerLinkActive="active">Plans</a>
       </li>
       @if (auth.user(); as u) {
         <li class="nav-item">

@@ -62,6 +62,7 @@ export class RideHistory {
   paymentLabel(ride: any) {
     if (ride.status !== 'completed') return null;
     const status = ride.payment?.status;
+    if (ride.payment?.method === 'pass') return { text: 'Covered by pass', css: 'text-bg-primary' };
     if (status === 'succeeded') return { text: 'Paid', css: 'text-bg-success' };
     if (status === 'refunded') return { text: 'Refunded', css: 'text-bg-secondary' };
     if (status === 'failed') return { text: 'Payment declined', css: 'text-bg-danger' };
