@@ -28,17 +28,28 @@
     <!-- bikes -->
     <h5>Bikes at this station</h5>
     @if (!auth.user()) {
-      <p class="text-muted"><a routerLink="/login">Log in</a> to reserve a bike.</p>
+      <p class="text-muted"><a routerLink="/login">Log in</a> to reserve or ride a bike.</p>
     }
     <ul class="list-group mb-5">
       @for (bike of s.available_bikes; track bike.bike_id) {
-        <li class="list-group-item d-flex justify-content-between align-items-center">
-          <span>
-            {{ bike.bike_id }} — <span class="text-capitalize">{{ bike.type }}</span>
-            @if (bike.type === 'electric') { ({{ bike.battery_level }}% battery) }
-          </span>
-          @if (auth.user()?.role === 'rider') {
-            <button class="btn btn-success btn-sm" (click)="reserve(bike.bike_id)">Reserve</button>
+        <li class="list-group-item">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>
+              {{ bike.bike_id }} — <span class="text-capitalize">{{ bike.type }}</span>
+              @if (bike.type === 'electric') { ({{ bike.battery_level }}% battery) }
+            </span>
+            <span>
+              @if (auth.user()?.role === 'rider') {
+                <button class="btn btn-success btn-sm me-1" (click)="reserve(bike.bike_id)">Reserve</button>
+                <button class="btn btn-outline-success btn-sm me-1" (click)="rideNow(bike.bike_id)">Ride now</button>
+              }
+              @if (auth.user()) {
+                <button class="btn btn-link btn-sm text-danger" (click)="reportingId.set(bike.bike_id)">Report a problem</button>
+              }
+            </span>
+          </div>
+          @if (reportingId() === bike.bike_id) {
+            <app-report-problem [bikeId]="bike.bike_id" [bikeType]="bike.type" (done)="onReported($event)" />
           }
         </li>
       } @empty {
@@ -63,8 +74,7 @@
       <label class="form-label">Your rating</label>
       <div class="mb-1">
         @for (n of [1, 2, 3, 4, 5]; track n) {
-          <span class="star" [class.filled]="n <= (reviewForm.controls.stars.value || 0)"
-                (click)="setStars(n)">★</span>
+          <span class="star" [class.filled]="n <= (reviewForm.controls.stars.value || 0)" (click)="setStars(n)">★</span>
         }
       </div>
       @if (reviewForm.controls.stars.touched && reviewForm.controls.stars.invalid) {

@@ -1,11 +1,12 @@
 import { Component, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RentalData } from '../../services/rental-data';
 import { StationData } from '../../services/station-data';
+import { ReportProblem } from '../report-problem/report-problem';
 
 @Component({
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, RouterLink, ReportProblem],
   selector: 'app-ride-history',
   styleUrl: './ride-history.css',
   templateUrl: './ride-history.html',
@@ -17,7 +18,8 @@ export class RideHistory {
   lastPage = signal(1);
   message = signal('');
   error = signal('');
-  payingId = signal<string | null>(null);     // which ride is showing the card choice
+  payingId = signal<string | null>(null);      // which ride is showing the card choice
+  reportingId = signal<string | null>(null);   // which ride is showing the report form
 
   // the test payment methods the API accepts (the last two are always declined)
   cards = [
@@ -77,7 +79,7 @@ export class RideHistory {
 
   canPay(ride: any) {
     const label = this.paymentLabel(ride);
-    return label !== null && label.text !== 'Paid' && label.text !== 'Refunded';
+    return label !== null && (label.text === 'Unpaid' || label.text === 'Payment declined');
   }
 
   // ---------- pay ----------
@@ -114,5 +116,14 @@ export class RideHistory {
         error: err => this.error.set(err.error?.error || 'Could not book this bike')
       });
     });
+  }
+
+  // ---------- report a problem: '' = cancelled, otherwise the API's thank-you message ----------
+  onReported(result: string) {
+    this.reportingId.set(null);
+    if (result) {
+      this.error.set('');
+      this.message.set(result);
+    }
   }
 }

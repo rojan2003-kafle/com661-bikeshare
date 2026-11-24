@@ -15,6 +15,11 @@ export class RentalData {
     return this.http.get<any>(`${this.apiUrl}/rentals/current`);
   }
 
+  // walk-up hire: unlock an available bike straight away, without reserving
+  rideNow(bikeId: string) {
+    return this.http.post<any>(`${this.apiUrl}/rentals`, { bike_id: bikeId });
+  }
+
   cancel(rentalId: string) {
     return this.http.patch<any>(`${this.apiUrl}/reservations/${rentalId}/cancel`, {});
   }
@@ -40,9 +45,17 @@ export class RentalData {
     return this.http.get<any>(`${this.apiUrl}/rentals/history?pn=${page}&ps=${this.pageSize}`);
   }
 
+  getRental(rentalId: string) {
+    return this.http.get<any>(`${this.apiUrl}/rentals/${rentalId}`);
+  }
+
   // pay with one of the API's test payment methods (e.g. pm_card_visa)
   pay(rentalId: string, paymentMethod: string) {
     return this.http.post<any>(`${this.apiUrl}/payments/create`,
                                { rental_id: rentalId, payment_method: paymentMethod });
+  }
+
+  getPayment(rentalId: string) {
+    return this.http.get<any>(`${this.apiUrl}/payments/${rentalId}`);
   }
 }

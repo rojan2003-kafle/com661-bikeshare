@@ -1,86 +1,96 @@
 <div class="container mt-4" style="max-width: 860px;">
-    <h1 class="mb-4">Ride history</h1>
-  
-    @if (message()) {
-      <div class="alert alert-success">{{ message() }}</div>
-    }
-    @if (error()) {
-      <div class="alert alert-danger">{{ error() }}</div>
-    }
-  
-    @if (summary(); as s) {
-      <div class="row text-center mb-4">
-        <div class="col-4">
-          <div class="card card-body">
-            <div class="fs-3 fw-bold">{{ s.completed_rides }}</div>
-            <small class="text-muted">rides completed</small>
-          </div>
-        </div>
-        <div class="col-4">
-          <div class="card card-body">
-            <div class="fs-3 fw-bold">£{{ s.total_spent | number:'1.2-2' }}</div>
-            <small class="text-muted">total spent</small>
-          </div>
-        </div>
-        <div class="col-4">
-          <div class="card card-body">
-            <div class="fs-3 fw-bold">{{ s.total_km | number:'1.1-1' }} km</div>
-            <small class="text-muted">distance ridden</small>
-          </div>
-        </div>
-      </div>
-    }
-  
-    <ul class="list-group mb-3">
-      @for (r of rides(); track r.rental_id) {
-        <li class="list-group-item">
-          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-            <div>
-              <div class="fw-bold">{{ r.from_name || r.start_station_id }} @if (r.to_name) { → {{ r.to_name }} }</div>
-              <small class="text-muted">{{ (r.start_time || r.reserved_at) | date:'d MMM yyyy, HH:mm' }} · {{ r.rental_id }} · bike {{ r.bike_id }}</small>
-              @if (r.status === 'completed') {
-                <div class="small mt-1">{{ r.duration_min }} min · {{ r.distance_km }} km · <strong>£{{ r.total_cost | number:'1.2-2' }}</strong></div>
-              }
-            </div>
-  
-            <div class="text-end">
-              <span class="badge text-capitalize {{ statusCss(r.status) }}">{{ r.status }}</span>
-              @if (paymentLabel(r); as p) {
-                <span class="badge ms-1 {{ p.css }}">{{ p.text }}</span>
-              }
-              <div class="mt-2">
-                @if (canPay(r)) {
-                  <button class="btn btn-warning btn-sm me-1" (click)="payingId.set(r.rental_id)">Pay £{{ r.total_cost | number:'1.2-2' }}</button>
-                }
-                @if (r.status === 'completed' || r.status === 'cancelled') {
-                  <button class="btn btn-outline-success btn-sm" (click)="bookAgain(r)">Book again</button>
-                }
-              </div>
-            </div>
-          </div>
-  
-          @if (payingId() === r.rental_id) {
-            <div class="border rounded p-2 mt-2 bg-light">
-              <div class="small mb-2">Choose a test card:</div>
-              @for (c of cards; track c.id) {
-                <button class="btn btn-outline-dark btn-sm me-2 mb-2" (click)="pay(r, c.id)">{{ c.label }}</button>
-              }
-              <button class="btn btn-link btn-sm mb-2" (click)="payingId.set(null)">Cancel</button>
-            </div>
-          }
-        </li>
-      } @empty {
-        <li class="list-group-item text-muted">You haven't taken any rides yet.</li>
-      }
-    </ul>
-  
-    <div class="row mb-5">
+  <h1 class="mb-4">Ride history</h1>
+
+  @if (message()) {
+    <div class="alert alert-success">{{ message() }}</div>
+  }
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (summary(); as s) {
+    <div class="row text-center mb-4">
       <div class="col-4">
-        <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>
+        <div class="card card-body">
+          <div class="fs-3 fw-bold">{{ s.completed_rides }}</div>
+          <small class="text-muted">rides completed</small>
+        </div>
       </div>
-      <div class="col-4 text-center align-self-center">Page {{ page() }} of {{ lastPage() }}</div>
-      <div class="col-4 text-end">
-        <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>
+      <div class="col-4">
+        <div class="card card-body">
+          <div class="fs-3 fw-bold">£{{ s.total_spent | number:'1.2-2' }}</div>
+          <small class="text-muted">total spent</small>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="card card-body">
+          <div class="fs-3 fw-bold">{{ s.total_km | number:'1.1-1' }} km</div>
+          <small class="text-muted">distance ridden</small>
+        </div>
       </div>
     </div>
+  }
+
+  <ul class="list-group mb-3">
+    @for (r of rides(); track r.rental_id) {
+      <li class="list-group-item">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <div class="fw-bold">{{ r.from_name || r.start_station_id }} @if (r.to_name) { → {{ r.to_name }} }</div>
+            <small class="text-muted">{{ (r.start_time || r.reserved_at) | date:'d MMM yyyy, HH:mm' }} · {{ r.rental_id }} · bike {{ r.bike_id }}</small>
+            @if (r.status === 'completed') {
+              <div class="small mt-1">{{ r.duration_min }} min · {{ r.distance_km }} km · <strong>£{{ r.total_cost | number:'1.2-2' }}</strong></div>
+            }
+          </div>
+
+          <div class="text-end">
+            <span class="badge text-capitalize {{ statusCss(r.status) }}">{{ r.status }}</span>
+            @if (paymentLabel(r); as p) {
+              <span class="badge ms-1 {{ p.css }}">{{ p.text }}</span>
+            }
+            <div class="mt-2">
+              @if (canPay(r)) {
+                <button class="btn btn-warning btn-sm me-1" (click)="payingId.set(r.rental_id)">Pay £{{ r.total_cost | number:'1.2-2' }}</button>
+              }
+              @if (r.payment?.status === 'succeeded' || r.payment?.status === 'refunded') {
+                <a class="btn btn-outline-secondary btn-sm me-1" [routerLink]="['/receipt', r.rental_id]">Receipt</a>
+              }
+              @if (r.status === 'completed' || r.status === 'cancelled') {
+                <button class="btn btn-outline-success btn-sm" (click)="bookAgain(r)">Book again</button>
+              }
+              @if (r.status === 'completed') {
+                <button class="btn btn-link btn-sm text-danger" (click)="reportingId.set(r.rental_id)">Report a problem</button>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (reportingId() === r.rental_id) {
+          <app-report-problem [bikeId]="r.bike_id" (done)="onReported($event)" />
+        }
+
+        @if (payingId() === r.rental_id) {
+          <div class="border rounded p-2 mt-2 bg-light">
+            <div class="small mb-2">Choose a test card:</div>
+            @for (c of cards; track c.id) {
+              <button class="btn btn-outline-dark btn-sm me-2 mb-2" (click)="pay(r, c.id)">{{ c.label }}</button>
+            }
+            <button class="btn btn-link btn-sm mb-2" (click)="payingId.set(null)">Cancel</button>
+          </div>
+        }
+      </li>
+    } @empty {
+      <li class="list-group-item text-muted">You haven't taken any rides yet.</li>
+    }
+  </ul>
+
+  <div class="row mb-5">
+    <div class="col-4">
+      <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>
+    </div>
+    <div class="col-4 text-center align-self-center">Page {{ page() }} of {{ lastPage() }}</div>
+    <div class="col-4 text-end">
+      <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>
+    </div>
   </div>
+</div>
