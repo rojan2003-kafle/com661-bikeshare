@@ -1,0 +1,169 @@
+<div class="container mt-4 mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h1 class="mb-0">Dashboard</h1>
+      <div class="btn-group" role="group" aria-label="Period">
+        @for (p of periods; track p.days) {
+          <button type="button" class="btn btn-sm" [class.btn-success]="days() === p.days"
+                  [class.btn-outline-success]="days() !== p.days" (click)="setDays(p.days)">{{ p.label }}</button>
+        }
+      </div>
+    </div>
+  
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+  
+    @if (revenue(); as r) {
+      <!-- headline numbers -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="card card-body h-100">
+            <small class="text-muted">Revenue</small>
+            <div class="fs-3 fw-bold">£{{ r.total_revenue | number:'1.2-2' }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card card-body h-100">
+            <small class="text-muted">Paid rides</small>
+            <div class="fs-3 fw-bold">{{ r.payments }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card card-body h-100">
+            <small class="text-muted">Average ride price</small>
+            <div class="fs-3 fw-bold">£{{ r.average_payment | number:'1.2-2' }}</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card card-body h-100">
+            <small class="text-muted">Busiest hour</small>
+            <div class="fs-3 fw-bold">{{ analytics()?.busiest_hour?.hour || '–' }}</div>
+            @if (analytics()?.busiest_hour; as b) {
+              <small class="text-muted">{{ b.rides }} rides started</small>
+            }
+          </div>
+        </div>
+      </div>
+  
+      <!-- revenue -->
+      <div class="card card-body mb-4">
+        <app-bar-chart [title]="revenueTitle()" [rows]="revenueRows()" [money]="true" [labelEvery]="revenueLabelEvery()" />
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card card-body h-100">
+            <app-bar-chart title="Revenue by bike type" [rows]="bikeTypeRows()" [money]="true" />
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card card-body h-100">
+            <app-bar-chart title="Revenue by zone (where the ride started)" [rows]="zoneRows()" [money]="true" />
+          </div>
+        </div>
+      </div>
+    } @else if (!error()) {
+      <p class="text-muted">Loading…</p>
+    }
+  
+    @if (analytics(); as a) {
+      <!-- usage -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+          <div class="card card-body h-100">
+            <app-bar-chart title="Rides by hour of the day" [rows]="hourRows()" [labelEvery]="3" />
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="card card-body h-100">
+            <app-bar-chart title="Rides by weekday" [rows]="weekdayRows()" />
+          </div>
+        </div>
+      </div>
+  
+      <div class="card mb-4">
+        <div class="card-header fw-bold">Most popular routes</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr><th>#</th><th>From</th><th>To</th><th class="text-end">Rides</th><th class="text-end">Avg time</th></tr>
+            </thead>
+            <tbody>
+              @for (route of a.popular_routes; track $index) {
+                <tr>
+                  <td>{{ $index + 1 }}</td>
+                  <td>{{ route.from }}</td>
+                  <td>{{ route.to }}</td>
+                  <td class="text-end">{{ route.rides }}</td>
+                  <td class="text-end">{{ route.avg_minutes }} min</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="text-muted">No rides in this period.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  
+    @if (rebalancing(); as rb) {
+      <!-- rebalancing (always live - not affected by the period buttons) -->
+      <h4 class="mt-2">Rebalancing <small class="text-muted fs-6">right now</small></h4>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-header fw-bold">
+              <span class="badge text-bg-danger me-1">Low</span> Nearly empty ({{ rb.nearly_empty.length }})
+            </div>
+            <ul class="list-group list-group-flush small">
+              @for (s of rb.nearly_empty; track s.station_id) {
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>{{ s.name }}</span><span>{{ s.bikes_docked }}/{{ s.total_docks }} · {{ s.occupancy_pct }}%</span>
+                </li>
+              } @empty {
+                <li class="list-group-item text-muted">None</li>
+              }
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-header fw-bold">
+              <span class="badge text-bg-warning me-1">High</span> Nearly full ({{ rb.nearly_full.length }})
+            </div>
+            <ul class="list-group list-group-flush small">
+              @for (s of rb.nearly_full; track s.station_id) {
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>{{ s.name }}</span><span>{{ s.bikes_docked }}/{{ s.total_docks }} · {{ s.occupancy_pct }}%</span>
+                </li>
+              } @empty {
+                <li class="list-group-item text-muted">None</li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+  
+      <div class="card">
+        <div class="card-header fw-bold">Suggested moves · {{ rb.bikes_to_move }} bikes</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr><th>From (too full)</th><th>To (too empty)</th><th class="text-end">Bikes</th><th class="text-end">Distance</th></tr>
+            </thead>
+            <tbody>
+              @for (m of rb.suggested_moves; track $index) {
+                <tr>
+                  <td>{{ m.from }}</td>
+                  <td>{{ m.to }}</td>
+                  <td class="text-end">{{ m.bikes }}</td>
+                  <td class="text-end">{{ m.distance_km }} km</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="text-muted">Every station is balanced.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
