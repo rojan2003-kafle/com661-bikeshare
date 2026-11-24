@@ -1,3 +1,5 @@
+import { Faults } from './components/faults/faults';
+import { Fault } from './components/faults/fault/fault';
 import { Receipt } from './components/receipt/receipt';
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth-guard';
@@ -31,5 +33,8 @@ export const routes: Routes = [
   { path: 'receipt/:id', component: Receipt, canActivate: [authGuard] },
 
   // anything else -> home page
+    // mechanics and admins
+    { path: 'faults', component: Faults, canActivate: [authGuard], data: { roles: ['mechanic', 'admin'] } },
+    { path: 'faults/:id', component: Fault, canActivate: [authGuard], data: { roles: ['mechanic', 'admin'] } },
   { path: '**', redirectTo: '' }
 ];

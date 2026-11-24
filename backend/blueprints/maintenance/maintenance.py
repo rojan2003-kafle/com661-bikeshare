@@ -81,7 +81,26 @@ def open_faults():
     total = result["total"][0]["count"] if result["total"] else 0
     return respond(paged_response(result["data"], total, page_num, page_size), 200)
 
-
+# ---------- mechanic: finished repairs (history) ----------
+@maintenance_bp.route("/maintenance/resolved", methods=["GET"])
+@role_required("mechanic", "admin")
+def resolved_faults():
+    """?issue_type=&mine=true  - resolved faults, most recently fixed first"""
+    page_num, page_size, page_start = get_pagination()
+    match = {"status": "resolved"}
+    if request.args.get("issue_type"):
+        match["issue_type"] = parse_enum(request.args["issue_type"], "issue_type", ISSUES)
+    if request.args.get("mine") == "true":
+        match["assigned_to"] = g.user_id          # only the repairs I did
+    total = globals.maintenance.count_documents(match)
+    data = list(globals.maintenance.find(match, {"_id": 0})
+                .sort("resolved_at", -1).skip(page_start).limit(page_size))
+    for r in data:
+        r["note_count"] = len(r.pop("notes", []))
+        if r.get("resolved_at") and r.get("created_at"):
+            # how long the bike was out of service
+            r["hours_to_fix"] = round((r["resolved_at"] - r["created_at"]).total_seconds() / 3600, 1)
+    return respond(paged_response(data, total, page_num, page_size), 200)
 @maintenance_bp.route("/maintenance/<string:report_id>", methods=["GET"])
 @role_required("mechanic", "admin")
 def get_one_report(report_id):
