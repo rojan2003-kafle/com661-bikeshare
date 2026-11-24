@@ -1,0 +1,1292 @@
+{
+  "info": {
+    "_postman_id": "b902a9c3-e68b-4bac-afea-974d5b0cea9c",
+    "name": "Smart Bike Sharing API",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59055137",
+    "_collection_link": "https://go.postman.co/collection/59055137-b902a9c3-e68b-4bac-afea-974d5b0cea9c?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login - admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\nconst json = pm.response.json();\npm.test(\"Role is admin\", () => pm.expect(json.role).to.eql(\"admin\"));\npm.collectionVariables.set(\"adminToken\", json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "admin@bikeshare.test",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "Admin123!",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/login",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - rider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\nconst json = pm.response.json();\n   pm.test(\"Role is rider\", () => pm.expect(json.role).to.eql(\"rider\"));\n   pm.collectionVariables.set(\"riderToken\", json.token);\n   "
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "rider@bikeshare.test",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "Rider123!",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/login",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - mechanic",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\nconst json = pm.response.json();\n     pm.test(\"Role is mechanic\", () => pm.expect(json.role).to.eql(\"mechanic\"));\n     pm.collectionVariables.set(\"mechanicToken\", json.token);\n"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "mechanic@bikeshare.test",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "Mechanic123!",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/login",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "   pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));\n   pm.test(\"No password hash returned\", () => pm.expect(pm.response.json()).to.not.have.property(\"password_hash\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/me",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "no token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "  pm.test(\"Status code is 401\", () => pm.response.to.have.status(401));\n  pm.test(\"Explains token is missing\", () => pm.expect(pm.response.json().error).to.include(\"Token is missing\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/me",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register new rider",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "\tTest Rider"
+                },
+                {
+                  "key": "email",
+                  "value": "rojan1@test.com"
+                },
+                {
+                  "key": "password",
+                  "value": "Passw0rd1"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/register",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register - invalid data (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Test Rider"
+                },
+                {
+                  "key": "email",
+                  "value": "not-an-email"
+                },
+                {
+                  "key": "password",
+                  "value": "abc"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/register",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/auth/logout",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Stations",
+      "item": [
+        {
+          "name": "Create station",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "\tUlster Test Dock"
+                },
+                {
+                  "key": "address",
+                  "value": "\t1 York Street, London WC2"
+                },
+                {
+                  "key": "lat",
+                  "value": "45.5"
+                },
+                {
+                  "key": "lng",
+                  "value": "-0.121"
+                },
+                {
+                  "key": "total_docks",
+                  "value": "\t10"
+                },
+                {
+                  "key": "zone",
+                  "value": "\tcentral"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit station",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete station",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/stations/ST121",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "stations",
+                "ST121"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bikes",
+      "item": [
+        {
+          "name": "Filter bikes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/bikes?status=available&type=electric&min_battery=80&ps=5",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "bikes"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "available"
+                },
+                {
+                  "key": "type",
+                  "value": "electric"
+                },
+                {
+                  "key": "min_battery",
+                  "value": "80"
+                },
+                {
+                  "key": "ps",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Ride journey",
+      "item": [
+        {
+          "name": "Reserve a bike",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "   pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));\n   pm.collectionVariables.set(\"rentalId\", pm.response.json().rental.rental_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "bike_id",
+                  "value": "BK0004"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/reservations",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "reservations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlock bike",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "end_station_id",
+                  "value": "ST001"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/rentals/{{rentalId}}/unlock",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "rentals",
+                "{{rentalId}}",
+                "unlock"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Return bike",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "end_station_id",
+                  "value": "ST001"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/rentals/{{rentalId}}/return",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "rentals",
+                "{{rentalId}}",
+                "return"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Pay - declined card (402)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "rental_id",
+                  "value": "{{rentalId}}"
+                },
+                {
+                  "key": "payment_method",
+                  "value": "pm_card_chargeDeclined"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/payments/create",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "payments",
+                "create"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pay for ride",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "payment_method",
+                  "value": "pm_card_visa"
+                },
+                {
+                  "key": "rental_id",
+                  "value": "{{rentalId}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/payments/create",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "payments",
+                "create"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Payment status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/payments/{{rentalId}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "payments",
+                "{{rentalId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Maintenance",
+      "item": [
+        {
+          "name": "Report a fault",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "  pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));\n  pm.collectionVariables.set(\"reportId\", pm.response.json().report.report_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{riderToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "bike_id",
+                  "value": "\tBK0004"
+                },
+                {
+                  "key": "issue_type",
+                  "value": "\tbrakes"
+                },
+                {
+                  "key": "description",
+                  "value": "Rear brake feels weak"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/report",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "report"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Open faults",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanicToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/open?issue_type=brakes&ps=5",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "open"
+              ],
+              "query": [
+                {
+                  "key": "issue_type",
+                  "value": "brakes"
+                },
+                {
+                  "key": "ps",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign to me",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanicToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": []
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/{{reportId}}/assign",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "{{reportId}}",
+                "assign"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add note",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));\npm.collectionVariables.set(\"noteId\", pm.response.json().note._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanicToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "note",
+                  "value": "\tBrake pads worn"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/{{reportId}}/notes",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "{{reportId}}",
+                "notes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edit note",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanicToken}}"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "note",
+                  "value": "Brake pads replaced"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/{{reportId}}/notes/{{noteId}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "{{reportId}}",
+                "notes",
+                "{{noteId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get one note",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanicToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/{{reportId}}/notes/{{noteId}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "{{reportId}}",
+                "notes",
+                "{{noteId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete note",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanicToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/{{reportId}}/notes/{{noteId}}",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "{{reportId}}",
+                "notes",
+                "{{noteId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resolve fault",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "x-access-token",
+                "value": "{{mechanicToken}}"
+              }
+            ],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/maintenance/{{reportId}}/resolve",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "maintenance",
+                "{{reportId}}",
+                "resolve"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Revenue report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/revenue?group_by=month&days=90",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "revenue"
+              ],
+              "query": [
+                {
+                  "key": "group_by",
+                  "value": "month"
+                },
+                {
+                  "key": "days",
+                  "value": "90"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Usage analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/analytics?days=90",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "analytics"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "90"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rebalancing",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/rebalancing",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "rebalancing"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Repeat faults",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://127.0.0.1:5001/api/v1.0/admin/repeat-faults?min_reports=3",
+              "protocol": "http",
+              "host": [
+                "127",
+                "0",
+                "0",
+                "1"
+              ],
+              "port": "5001",
+              "path": [
+                "api",
+                "v1.0",
+                "admin",
+                "repeat-faults"
+              ],
+              "query": [
+                {
+                  "key": "min_reports",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "apikey",
+        "apikey": [
+          {
+            "key": "key",
+            "value": "x-access-token",
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "riderToken",
+      "value": ""
+    },
+    {
+      "key": "mechanicToken",
+      "value": ""
+    },
+    {
+      "key": "rentalId",
+      "value": ""
+    },
+    {
+      "key": "reportId",
+      "value": ""
+    },
+    {
+      "key": "noteId",
+      "value": ""
+    }
+  ]
+}
