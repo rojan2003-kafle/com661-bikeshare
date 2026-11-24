@@ -1,8 +1,9 @@
+import re
 from datetime import timedelta
 from flask import Blueprint, request
 import globals
 from decorators import role_required
-from utils import ApiError, respond, parse_int, parse_enum, now
+from utils import ApiError, respond, parse_int, parse_enum, now, get_pagination, paged_response
 from blueprints.stations.stations import availability_stages
 from blueprints.rentals.rentals import haversine_km
 
@@ -157,3 +158,52 @@ def repeat_faults():
     for r in result:
         r["recommendation"] = "consider retiring" if r["reports"] >= 5 else "full inspection"
     return respond({"days": days, "count": len(result), "bikes": result}, 200)
+
+
+# ---------------- REVIEWS: every review across all stations ----------------
+@admin_bp.route("/admin/reviews", methods=["GET"])
+@role_required("admin")
+def all_reviews():
+    """?max_stars=2&search=&pn=&ps=  - all reviews newest first, plus a ratings summary"""
+    page_num, page_size, page_start = get_pagination()
+    match = {}
+    if request.args.get("max_stars"):
+        match["reviews.stars"] = {"$lte": parse_int(request.args["max_stars"], "max_stars", 1, 5)}
+    if request.args.get("search"):
+        text = re.escape(request.args["search"].strip())
+        match["$or"] = [{"reviews.comment": {"$regex": text, "$options": "i"}},
+                        {"reviews.name": {"$regex": text, "$options": "i"}},
+                        {"name": {"$regex": text, "$options": "i"}}]
+
+    result = list(globals.stations.aggregate([
+        # one document per review, keeping the station it belongs to
+        {"$unwind": "$reviews"},
+        {"$match": match},
+        {"$facet": {
+            "data": [
+                {"$sort": {"reviews.created_at": -1}}, {"$skip": page_start}, {"$limit": page_size},
+                {"$project": {"_id": 0, "station_id": 1, "station_name": "$name",
+                              "review_id": "$reviews._id", "user_id": "$reviews.user_id",
+                              "name": "$reviews.name", "stars": "$reviews.stars",
+                              "comment": "$reviews.comment", "created_at": "$reviews.created_at"}},
+            ],
+            "total": [{"$count": "count"}],
+            "by_stars": [{"$group": {"_id": "$reviews.stars", "count": {"$sum": 1}}}, {"$sort": {"_id": -1}}],
+            "average": [{"$group": {"_id": None, "avg": {"$avg": "$reviews.stars"}}}],
+            "lowest_stations": [
+                {"$group": {"_id": "$station_id", "name": {"$first": "$name"},
+                            "avg": {"$avg": "$reviews.stars"}, "reviews": {"$sum": 1}}},
+                {"$sort": {"avg": 1, "reviews": -1}}, {"$limit": 5},
+            ],
+        }},
+    ]))[0]
+
+    total = result["total"][0]["count"] if result["total"] else 0
+    body = paged_response(result["data"], total, page_num, page_size)
+    body["summary"] = {
+        "average_rating": round(result["average"][0]["avg"], 1) if result["average"] else None,
+        "by_stars": [{"stars": x["_id"], "count": x["count"]} for x in result["by_stars"]],
+        "lowest_rated_stations": [{"station_id": x["_id"], "name": x["name"], "reviews": x["reviews"],
+                                   "average_rating": round(x["avg"], 1)} for x in result["lowest_stations"]],
+    }
+    return respond(body, 200)
