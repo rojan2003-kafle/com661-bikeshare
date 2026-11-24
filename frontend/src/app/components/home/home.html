@@ -1,52 +1,150 @@
-<div class="bg-light border-bottom py-5 mb-4">
+<section class="hero mb-5">
   <div class="container">
-    <div class="row align-items-center g-4">
-      <div class="col-md-6">
-        <h1 class="display-5 fw-bold">Ride across London</h1>
-        <p class="lead">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="hero-pill">Standard and electric bikes</span>
+        <h1 class="display-4 mb-3">Ride across <span class="text-gradient">London</span></h1>
+        <p class="lead mb-4">
           {{ totalStations() }} docking stations, standard and electric bikes,
           ready when you are.
         </p>
-        <a class="btn btn-success btn-lg me-2" routerLink="/stations">Find a station</a>
-        <a class="btn btn-outline-success btn-lg" routerLink="/map">Open the map</a>
+        <a class="btn btn-success btn-lg me-2 mb-2" routerLink="/stations">Find a station</a>
+        <a class="btn btn-outline-success btn-lg mb-2" routerLink="/map">Open the map</a>
       </div>
-      <div class="col-md-6">
-        <img src="images/station.svg" class="img-fluid rounded shadow-sm" alt="Docking station with bikes">
+      <div class="col-lg-6">
+        <img src="images/station.svg" class="img-fluid hero-picture" alt="Docking station with bikes">
+      </div>
+    </div>
+
+    <!-- quick facts -->
+    <div class="row g-3 mt-4">
+      <div class="col-6 col-lg-3">
+        <div class="hero-stat">
+          <i class="bi bi-geo-alt-fill"></i>
+          <div>
+            <div class="hero-stat-value">{{ totalStations() }}</div>
+            <div class="hero-stat-label">docking stations</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="hero-stat">
+          <i class="bi bi-lightning-charge-fill"></i>
+          <div>
+            <div class="hero-stat-value">2 types</div>
+            <div class="hero-stat-label">standard and electric</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="hero-stat">
+          <i class="bi bi-clock-fill"></i>
+          <div>
+            <div class="hero-stat-value">24/7</div>
+            <div class="hero-stat-label">ride any time</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="hero-stat">
+          <i class="bi bi-unlock-fill"></i>
+          <div>
+            <div class="hero-stat-value">£1</div>
+            <div class="hero-stat-label">to unlock a bike</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-</div>
+</section>
 
 <div class="container">
-  <div class="row">
+  <h2 class="text-center mb-1">How it works</h2>
+  <p class="text-center text-muted mb-5">Three steps from the station to your destination</p>
+
+  <div class="row g-4 steps">
     <div class="col-md-4">
-      <div class="card mb-4 h-100">
-        <div class="card-header fw-bold">1. Find a bike</div>
-        <div class="card-body">
-          Search stations by name or zone and see how many bikes and free docks each one has.
-        </div>
+      <div class="step-card">
+        <div class="step-icon"><i class="bi bi-search"></i><span class="step-number">1</span></div>
+        <h5>Find a bike</h5>
+        <p class="text-muted mb-0">Search stations by name or zone and see how many bikes and free docks each one has.</p>
       </div>
     </div>
     <div class="col-md-4">
-      <div class="card mb-4 h-100">
-        <div class="card-header fw-bold">2. Reserve and ride</div>
-        <div class="card-body">
-          Hold a bike for 10 minutes, unlock it at the station, and ride anywhere in London.
-        </div>
+      <div class="step-card">
+        <div class="step-icon"><i class="bi bi-unlock-fill"></i><span class="step-number">2</span></div>
+        <h5>Reserve and ride</h5>
+        <p class="text-muted mb-0">Hold a bike for 10 minutes, unlock it at the station, and ride anywhere in London.</p>
       </div>
     </div>
     <div class="col-md-4">
-      <div class="card mb-4 h-100">
-        <div class="card-header fw-bold">3. Return and pay</div>
-        <div class="card-body">
-          Dock at any station with a free space and pay by card when your ride ends.
-        </div>
+      <div class="step-card">
+        <div class="step-icon"><i class="bi bi-credit-card-fill"></i><span class="step-number">3</span></div>
+        <h5>Return and pay</h5>
+        <p class="text-muted mb-0">Dock at any station with a free space and pay by card when your ride ends.</p>
       </div>
     </div>
   </div>
 
-  <h2 class="mt-5 mb-3">Pricing</h2>
-  <table class="table table-bordered w-auto">
+  <!-- about the service -->
+  <div class="row justify-content-center mt-5 pt-4">
+    <div class="col-lg-8 text-center">
+      <h2 class="mb-3">Why ride with Smart Bike Share</h2>
+      <p class="about-lead mb-5">
+        Smart Bike Share London puts standard and electric bikes at docking stations across the city.
+        Check live availability before you leave, hold a bike while you walk to it, or book one for later.
+        Then ride, dock at any station with a free space, and pay only for the minutes you use.
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4">
+      <div class="feature-card">
+        <i class="bi bi-geo-alt-fill"></i>
+        <h5>Live availability</h5>
+        <p>See bikes and free docks at every station, colour-coded green, amber and red, before you set off.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="feature-card">
+        <i class="bi bi-map-fill"></i>
+        <h5>Map and walking route</h5>
+        <p>Find the stations nearest to you and get a walking route with the distance and time.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="feature-card">
+        <i class="bi bi-calendar-check-fill"></i>
+        <h5>Reserve or book ahead</h5>
+        <p>Hold a bike for 10 minutes, or book one up to 7 days ahead for your commute.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="feature-card">
+        <i class="bi bi-lightning-charge-fill"></i>
+        <h5>Electric bikes</h5>
+        <p>E-bikes for longer trips and hills. We only offer ones with at least 20% battery.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="feature-card">
+        <i class="bi bi-wallet2"></i>
+        <h5>Passes that save money</h5>
+        <p>Pay as you go, or buy a ride bundle, weekly or monthly pass that covers the unlock fee and your first minutes.</p>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="feature-card">
+        <i class="bi bi-star-fill"></i>
+        <h5>Rated by riders</h5>
+        <p>Read station reviews, rate your ride when you finish, and report a faulty bike in two taps.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="mt-5 pt-3 mb-3">Pricing</h2>
+  <table class="table w-auto">
     <thead class="table-light">
       <tr><th>Bike</th><th>Unlock</th><th>Per minute</th></tr>
     </thead>
@@ -55,5 +153,33 @@
       <tr><td><img src="images/bike-electric.svg" class="bike-pic me-2" alt="">Electric</td><td>£1.00</td><td>20p</td></tr>
     </tbody>
   </table>
-  <p class="text-muted mb-5">Rides starting in the outer zone get 10% off.</p>
+  <p class="text-muted mb-0">Rides starting in the outer zone get 10% off.
+    Riding often? <a routerLink="/plans">See our passes</a>.</p>
+
+  <!-- frequently asked questions -->
+  <h2 class="mt-5 pt-4 mb-3">Questions riders ask</h2>
+  <div class="faq mb-2">
+    <details>
+      <summary>Do I need an account?</summary>
+      <p>You can browse stations and the map without one. You need a free account to reserve, ride or book a bike.</p>
+    </details>
+    <details>
+      <summary>How is the price worked out?</summary>
+      <p>£1 to unlock, then 5p a minute on a standard bike or 20p a minute on an electric bike.
+        Rides that start in the outer zone get 10% off, and a pass covers the unlock fee and your first minutes.</p>
+    </details>
+    <details>
+      <summary>What if the station I'm riding to is full?</summary>
+      <p>When you return the bike, the app suggests the nearest stations that have free docks.</p>
+    </details>
+    <details>
+      <summary>Can I cancel a reservation or booking?</summary>
+      <p>Yes. Open My ride and cancel it there. Bookings that aren't collected in time are marked as missed.</p>
+    </details>
+    <details>
+      <summary>Something's wrong with my bike. What do I do?</summary>
+      <p>Use Report a problem on the station page or in your ride history. The bike is taken out of service
+        and our mechanics can see the fault straight away.</p>
+    </details>
+  </div>
 </div>
