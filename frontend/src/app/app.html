@@ -1,62 +1,78 @@
-<nav class="navbar navbar-expand navbar-dark bg-brand">
+<nav class="navbar navbar-expand-lg navbar-dark bg-brand">
   <div class="container">
-    <a class="navbar-brand" routerLink="/">Smart Bike Share London</a>
-    <ul class="navbar-nav ms-auto align-items-center">
-      <li class="nav-item">
-        <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" routerLink="/stations" routerLinkActive="active">Stations</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" routerLink="/map" routerLinkActive="active">Map</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" routerLink="/plans" routerLinkActive="active">Plans</a>
-      </li>
-      @if (auth.user(); as u) {
-        @if (u.role === 'rider') {
+    <a class="navbar-brand" routerLink="/" (click)="menuOpen.set(false)">Smart Bike Share London</a>
+
+    <!-- the ☰ button only shows on small screens -->
+    <button class="navbar-toggler" type="button" aria-controls="mainMenu"
+            [attr.aria-expanded]="menuOpen()" aria-label="Toggle menu" (click)="menuOpen.set(!menuOpen())">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div id="mainMenu" class="collapse navbar-collapse" [class.show]="menuOpen()">
+      <ul class="navbar-nav ms-auto align-items-lg-center" (click)="menuOpen.set(false)">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/stations" routerLinkActive="active">Stations</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/map" routerLinkActive="active">Map</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/plans" routerLinkActive="active">Plans</a>
+        </li>
+
+        @if (auth.user(); as u) {
+          @if (u.role === 'rider') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/my-ride" routerLinkActive="active">My ride</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/history" routerLinkActive="active">History</a>
+            </li>
+          }
+
+          @if (u.role === 'admin') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+            </li>
+          }
+
+          @if (u.role === 'mechanic' || u.role === 'admin') {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/faults" routerLinkActive="active">Faults</a>
+            </li>
+          }
+
+          @if (u.role === 'admin') {
+            <li class="nav-item dropdown" (click)="$event.stopPropagation()">
+              <button class="nav-link dropdown-toggle btn btn-link" type="button"
+                      [attr.aria-expanded]="manageOpen()" (click)="manageOpen.set(!manageOpen())">Manage</button>
+              <ul class="dropdown-menu dropdown-menu-end" [class.show]="manageOpen()" (click)="closeMenus()">
+                <li><a class="dropdown-item" routerLink="/manage/stations">Stations</a></li>
+                <li><a class="dropdown-item" routerLink="/manage/bikes">Bikes</a></li>
+                <li><a class="dropdown-item" routerLink="/manage/reviews">Reviews</a></li>
+              </ul>
+            </li>
+          }
+
           <li class="nav-item">
-            <a class="nav-link" routerLink="/my-ride" routerLinkActive="active">My ride</a>
+            <a class="nav-link ms-lg-2" routerLink="/profile" routerLinkActive="active">Hi, {{ u.name }}</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link" routerLink="/history" routerLinkActive="active">History</a>
+            <button class="btn btn-outline-light btn-sm ms-lg-2 my-2 my-lg-0" (click)="logout()">Log out</button>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login" routerLinkActive="active">Log in</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-light btn-sm ms-lg-2 my-2 my-lg-0" routerLink="/register">Sign up</a>
           </li>
         }
-        @if (u.role === 'admin') {
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/manage/stations" routerLinkActive="active">Stations admin</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/manage/bikes" routerLinkActive="active">Bikes admin</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/manage/reviews" routerLinkActive="active">Reviews</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
-          </li>
-        }
-        @if (u.role === 'mechanic' || u.role === 'admin') {
-          <li class="nav-item">
-            <a class="nav-link" routerLink="/faults" routerLinkActive="active">Faults</a>
-          </li>
-        }
-        <li class="nav-item">
-          <a class="nav-link ms-2" routerLink="/profile" routerLinkActive="active">Hi, {{ u.name }}</a>
-        </li>
-        <li class="nav-item">
-          <button class="btn btn-outline-light btn-sm ms-2" (click)="logout()">Log out</button>
-        </li>
-      } @else {
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/login" routerLinkActive="active">Log in</a>
-        </li>
-        <li class="nav-item">
-          <a class="btn btn-light btn-sm ms-2" routerLink="/register">Sign up</a>
-        </li>
-      }
-    </ul>
+      </ul>
+    </div>
   </div>
 </nav>
 
