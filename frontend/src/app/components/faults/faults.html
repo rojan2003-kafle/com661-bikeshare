@@ -1,0 +1,104 @@
+<div class="container mt-4">
+    <h1 class="mb-3">Faults</h1>
+  
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item">
+        <button class="nav-link" [class.active]="view() === 'open'" (click)="switchView('open')">Open faults</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" [class.active]="view() === 'resolved'" (click)="switchView('resolved')">Resolved (history)</button>
+      </li>
+    </ul>
+  
+    @if (error()) {
+      <div class="alert alert-danger">{{ error() }}</div>
+    }
+  
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <select #issue class="form-select w-auto" (change)="setIssue(issue.value)">
+            <option value="">All issues</option>
+            @for (i of issueTypes; track i) {
+              <option [value]="i" class="text-capitalize">{{ i }}</option>
+            }
+          </select>
+          @if (view() === 'open') {
+            <select #status class="form-select w-auto" (change)="setStatus(status.value)">
+              <option value="">Open and in progress</option>
+              <option value="open">Open only</option>
+              <option value="in_progress">In progress only</option>
+            </select>
+          } @else {
+            <div class="form-check align-self-center ms-2">
+              <input #mine type="checkbox" class="form-check-input" id="mine" (change)="setMine(mine.checked)">
+              <label class="form-check-label" for="mine">Only repairs I did</label>
+            </div>
+          }
+          <span class="align-self-center text-muted small ms-auto">{{ total() }} fault(s)</span>
+        </div>
+  
+        <div class="list-group mb-3">
+          @for (f of faults(); track f.report_id) {
+            <a class="list-group-item list-group-item-action" [routerLink]="['/faults', f.report_id]">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                  <div class="fw-bold">
+                    {{ f.report_id }} · bike {{ f.bike_id }}
+                    <span class="badge ms-1 text-capitalize {{ issueCss(f.issue_type) }}">{{ f.issue_type }}</span>
+                  </div>
+                  <div>{{ f.description }}</div>
+                  <small class="text-muted">
+                    @if (view() === 'open') {
+                      {{ f.station_name || 'Not at a station' }} · reported {{ f.created_at | date:'d MMM, HH:mm' }}
+                    } @else {
+                      Fixed {{ f.resolved_at | date:'d MMM, HH:mm' }} by {{ f.assigned_to }} · out of service {{ f.hours_to_fix }} h
+                    }
+                    · {{ f.note_count }} note(s)
+                  </small>
+                </div>
+                <div class="text-end">
+                  <span class="badge {{ statusCss(f.status) }}">{{ statusText(f.status) }}</span>
+                  @if (f.assigned_to && view() === 'open') {
+                    <div class="small text-muted mt-1">assigned to {{ f.assigned_to }}</div>
+                  }
+                </div>
+              </div>
+            </a>
+          } @empty {
+            <div class="list-group-item text-muted">No faults match.</div>
+          }
+        </div>
+  
+        <div class="row mb-5">
+          <div class="col-4">
+            <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>
+          </div>
+          <div class="col-4 text-center align-self-center">Page {{ page() }} of {{ lastPage() }}</div>
+          <div class="col-4 text-end">
+            <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>
+          </div>
+        </div>
+      </div>
+  
+      <div class="col-lg-4">
+        <div class="card mb-4">
+          <div class="card-header fw-bold">Repeat faults (last 90 days)</div>
+          <ul class="list-group list-group-flush">
+            @for (b of repeatFaults(); track b.bike_id) {
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between">
+                  <strong>{{ b.bike_id }}</strong>
+                  <span class="badge {{ b.reports >= 5 ? 'text-bg-danger' : 'text-bg-warning' }}">{{ b.reports }} reports</span>
+                </div>
+                <small class="text-muted text-capitalize">{{ b.issues.join(', ') }}</small>
+                <div class="small fw-bold text-capitalize">{{ b.recommendation }}</div>
+              </li>
+            } @empty {
+              <li class="list-group-item text-muted">No repeat faults.</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
