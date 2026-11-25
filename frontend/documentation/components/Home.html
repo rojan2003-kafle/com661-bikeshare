@@ -1,0 +1,777 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Smart Bike Share London - Angular front end</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Smart Bike Share London - Angular front end</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search">
+    <input type="text" placeholder="Type to search">
+    <button type="button"
+        class="search-input-clear"
+        aria-label="Clear search"
+        data-search-input-clear>&times;</button>
+</div>
+            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  Home</li>
+</ol>
+
+<div class="io-file io-file-path" data-compodoc="entity-file-path">
+    <span class="icon ion-ios-document" aria-hidden="true"></span>
+    <code>src/app/components/home/home.ts</code>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#api" class="nav-link"
+                role="tab" id="api-tab" data-bs-toggle="tab" data-link="api">API</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#templateData" class="nav-link"
+                role="tab" id="templateData-tab" data-bs-toggle="tab" data-link="template">Template</a>
+        </li>
+        <li class="nav-item">
+            <a href="#styleData" class="nav-link"
+                role="tab" id="styleData-tab" data-bs-toggle="tab" data-link="style">Styles</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+
+
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-home</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                        <div>        <code><a href="https://angular.dev/api/router/RouterLink" target="_blank" >RouterLink</a></code>
+</div>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">styleUrls</td>
+                <td class="col-md-9"><code>./home.css</code></td>
+            </tr>
+
+
+
+
+            <tr>
+                <td class="col-md-3">templateUrl</td>
+                <td class="col-md-9"><code>./home.html</code></td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">styleUrl</td>
+                <td class="col-md-9"><code>./home.css</code></td>
+            </tr>
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+        <section data-compodoc="block-relationships">
+            <h3>Relationships</h3>
+
+            <div class="row pt-3">
+                <div class="col-sm-6">
+                    <h4>Used by</h4>
+                        <p class="comment"><i>No results matching.</i></p>
+                </div>
+
+                <div class="col-sm-6">
+                    <h4>Depends on</h4>
+                        <ul class="list-unstyled relationships-list">
+                                <li>
+                                            <code><a href="https://angular.dev/api/router/RouterLink" target="_blank" >RouterLink</a></code>
+                                </li>
+                        </ul>
+                </div>
+            </div>
+        </section>
+</div>
+
+    <div class="tab-pane fade " id="api">    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#totalStations" >totalStations</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
+
+
+</section>
+
+    <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor(stationData: <a href="../injectables/StationData.html" target="_self">StationData</a>)</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="12" class="link-to-prism">src/app/components/home/home.ts:12</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div>
+                                    <b>Parameters :</b>
+                                    <table class="params">
+                                        <thead>
+                                            <tr>
+                                                <td>Name</td>
+                                                    <td>Type</td>
+                                                <td>Optional</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                                <tr>
+                                                        <td>stationData</td>
+                                                  
+                                                        <td>
+                                                                        <code><a href="../injectables/StationData.html" target="_self" >StationData</a></code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                            </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="16"
+                                    class="link-to-prism">src/app/components/home/home.ts:16</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="totalStations"></a>
+                    <span class="name">
+                        <span ><b>totalStations</b></span>
+                        <a href="#totalStations"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(0)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="12" class="link-to-prism">src/app/components/home/home.ts:12</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { Component, signal } from &#x27;@angular/core&#x27;;
+import { RouterLink } from &#x27;@angular/router&#x27;;
+import { StationData } from &#x27;../../services/station-data&#x27;;
+
+@Component({
+  imports: [RouterLink],
+  selector: &#x27;app-home&#x27;,
+  styleUrl: &#x27;./home.css&#x27;,
+  templateUrl: &#x27;./home.html&#x27;,
+})
+export class Home {
+  totalStations &#x3D; signal(0);
+
+  constructor(private stationData: StationData) { }
+
+  ngOnInit() {
+    this.stationData.getStations(1).subscribe(response &#x3D;&gt; {
+      this.totalStations.set(response.total);
+    });
+  }
+}</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="templateData">
+        <pre class="line-numbers"><code class="language-html">&lt;section class&#x3D;&quot;hero mb-5&quot;&gt;
+  &lt;div class&#x3D;&quot;container&quot;&gt;
+    &lt;div class&#x3D;&quot;row align-items-center g-5&quot;&gt;
+      &lt;div class&#x3D;&quot;col-lg-6&quot;&gt;
+        &lt;span class&#x3D;&quot;hero-pill&quot;&gt;Standard and electric bikes&lt;/span&gt;
+        &lt;h1 class&#x3D;&quot;display-4 mb-3&quot;&gt;Ride across &lt;span class&#x3D;&quot;text-gradient&quot;&gt;London&lt;/span&gt;&lt;/h1&gt;
+        &lt;p class&#x3D;&quot;lead mb-4&quot;&gt;
+          {{ totalStations() }} docking stations, standard and electric bikes,
+          ready when you are.
+        &lt;/p&gt;
+        &lt;a class&#x3D;&quot;btn btn-success btn-lg me-2 mb-2&quot; routerLink&#x3D;&quot;/stations&quot;&gt;Find a station&lt;/a&gt;
+        &lt;a class&#x3D;&quot;btn btn-outline-success btn-lg mb-2&quot; routerLink&#x3D;&quot;/map&quot;&gt;Open the map&lt;/a&gt;
+      &lt;/div&gt;
+      &lt;div class&#x3D;&quot;col-lg-6&quot;&gt;
+        &lt;img src&#x3D;&quot;images/station.svg&quot; class&#x3D;&quot;img-fluid hero-picture&quot; alt&#x3D;&quot;Docking station with bikes&quot;&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- quick facts --&gt;
+    &lt;div class&#x3D;&quot;row g-3 mt-4&quot;&gt;
+      &lt;div class&#x3D;&quot;col-6 col-lg-3&quot;&gt;
+        &lt;div class&#x3D;&quot;hero-stat&quot;&gt;
+          &lt;i class&#x3D;&quot;bi bi-geo-alt-fill&quot;&gt;&lt;/i&gt;
+          &lt;div&gt;
+            &lt;div class&#x3D;&quot;hero-stat-value&quot;&gt;{{ totalStations() }}&lt;/div&gt;
+            &lt;div class&#x3D;&quot;hero-stat-label&quot;&gt;docking stations&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class&#x3D;&quot;col-6 col-lg-3&quot;&gt;
+        &lt;div class&#x3D;&quot;hero-stat&quot;&gt;
+          &lt;i class&#x3D;&quot;bi bi-lightning-charge-fill&quot;&gt;&lt;/i&gt;
+          &lt;div&gt;
+            &lt;div class&#x3D;&quot;hero-stat-value&quot;&gt;2 types&lt;/div&gt;
+            &lt;div class&#x3D;&quot;hero-stat-label&quot;&gt;standard and electric&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class&#x3D;&quot;col-6 col-lg-3&quot;&gt;
+        &lt;div class&#x3D;&quot;hero-stat&quot;&gt;
+          &lt;i class&#x3D;&quot;bi bi-clock-fill&quot;&gt;&lt;/i&gt;
+          &lt;div&gt;
+            &lt;div class&#x3D;&quot;hero-stat-value&quot;&gt;24/7&lt;/div&gt;
+            &lt;div class&#x3D;&quot;hero-stat-label&quot;&gt;ride any time&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class&#x3D;&quot;col-6 col-lg-3&quot;&gt;
+        &lt;div class&#x3D;&quot;hero-stat&quot;&gt;
+          &lt;i class&#x3D;&quot;bi bi-unlock-fill&quot;&gt;&lt;/i&gt;
+          &lt;div&gt;
+            &lt;div class&#x3D;&quot;hero-stat-value&quot;&gt;£1&lt;/div&gt;
+            &lt;div class&#x3D;&quot;hero-stat-label&quot;&gt;to unlock a bike&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+
+&lt;div class&#x3D;&quot;container&quot;&gt;
+  &lt;h2 class&#x3D;&quot;text-center mb-1&quot;&gt;How it works&lt;/h2&gt;
+  &lt;p class&#x3D;&quot;text-center text-muted mb-5&quot;&gt;Three steps from the station to your destination&lt;/p&gt;
+
+  &lt;div class&#x3D;&quot;row g-4 steps&quot;&gt;
+    &lt;div class&#x3D;&quot;col-md-4&quot;&gt;
+      &lt;div class&#x3D;&quot;step-card&quot;&gt;
+        &lt;div class&#x3D;&quot;step-icon&quot;&gt;&lt;i class&#x3D;&quot;bi bi-search&quot;&gt;&lt;/i&gt;&lt;span class&#x3D;&quot;step-number&quot;&gt;1&lt;/span&gt;&lt;/div&gt;
+        &lt;h5&gt;Find a bike&lt;/h5&gt;
+        &lt;p class&#x3D;&quot;text-muted mb-0&quot;&gt;Search stations by name or zone and see how many bikes and free docks each one has.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class&#x3D;&quot;col-md-4&quot;&gt;
+      &lt;div class&#x3D;&quot;step-card&quot;&gt;
+        &lt;div class&#x3D;&quot;step-icon&quot;&gt;&lt;i class&#x3D;&quot;bi bi-unlock-fill&quot;&gt;&lt;/i&gt;&lt;span class&#x3D;&quot;step-number&quot;&gt;2&lt;/span&gt;&lt;/div&gt;
+        &lt;h5&gt;Reserve and ride&lt;/h5&gt;
+        &lt;p class&#x3D;&quot;text-muted mb-0&quot;&gt;Hold a bike for 10 minutes, unlock it at the station, and ride anywhere in London.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class&#x3D;&quot;col-md-4&quot;&gt;
+      &lt;div class&#x3D;&quot;step-card&quot;&gt;
+        &lt;div class&#x3D;&quot;step-icon&quot;&gt;&lt;i class&#x3D;&quot;bi bi-credit-card-fill&quot;&gt;&lt;/i&gt;&lt;span class&#x3D;&quot;step-number&quot;&gt;3&lt;/span&gt;&lt;/div&gt;
+        &lt;h5&gt;Return and pay&lt;/h5&gt;
+        &lt;p class&#x3D;&quot;text-muted mb-0&quot;&gt;Dock at any station with a free space and pay by card when your ride ends.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- about the service --&gt;
+  &lt;div class&#x3D;&quot;row justify-content-center mt-5 pt-4&quot;&gt;
+    &lt;div class&#x3D;&quot;col-lg-8 text-center&quot;&gt;
+      &lt;h2 class&#x3D;&quot;mb-3&quot;&gt;Why ride with Smart Bike Share&lt;/h2&gt;
+      &lt;p class&#x3D;&quot;about-lead mb-5&quot;&gt;
+        Smart Bike Share London puts standard and electric bikes at docking stations across the city.
+        Check live availability before you leave, hold a bike while you walk to it, or book one for later.
+        Then ride, dock at any station with a free space, and pay only for the minutes you use.
+      &lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class&#x3D;&quot;row g-4&quot;&gt;
+    &lt;div class&#x3D;&quot;col-md-6 col-lg-4&quot;&gt;
+      &lt;div class&#x3D;&quot;feature-card&quot;&gt;
+        &lt;i class&#x3D;&quot;bi bi-geo-alt-fill&quot;&gt;&lt;/i&gt;
+        &lt;h5&gt;Live availability&lt;/h5&gt;
+        &lt;p&gt;See bikes and free docks at every station, colour-coded green, amber and red, before you set off.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class&#x3D;&quot;col-md-6 col-lg-4&quot;&gt;
+      &lt;div class&#x3D;&quot;feature-card&quot;&gt;
+        &lt;i class&#x3D;&quot;bi bi-map-fill&quot;&gt;&lt;/i&gt;
+        &lt;h5&gt;Map and walking route&lt;/h5&gt;
+        &lt;p&gt;Find the stations nearest to you and get a walking route with the distance and time.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class&#x3D;&quot;col-md-6 col-lg-4&quot;&gt;
+      &lt;div class&#x3D;&quot;feature-card&quot;&gt;
+        &lt;i class&#x3D;&quot;bi bi-calendar-check-fill&quot;&gt;&lt;/i&gt;
+        &lt;h5&gt;Reserve or book ahead&lt;/h5&gt;
+        &lt;p&gt;Hold a bike for 10 minutes, or book one up to 7 days ahead for your commute.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class&#x3D;&quot;col-md-6 col-lg-4&quot;&gt;
+      &lt;div class&#x3D;&quot;feature-card&quot;&gt;
+        &lt;i class&#x3D;&quot;bi bi-lightning-charge-fill&quot;&gt;&lt;/i&gt;
+        &lt;h5&gt;Electric bikes&lt;/h5&gt;
+        &lt;p&gt;E-bikes for longer trips and hills. We only offer ones with at least 20% battery.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class&#x3D;&quot;col-md-6 col-lg-4&quot;&gt;
+      &lt;div class&#x3D;&quot;feature-card&quot;&gt;
+        &lt;i class&#x3D;&quot;bi bi-wallet2&quot;&gt;&lt;/i&gt;
+        &lt;h5&gt;Passes that save money&lt;/h5&gt;
+        &lt;p&gt;Pay as you go, or buy a ride bundle, weekly or monthly pass that covers the unlock fee and your first minutes.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class&#x3D;&quot;col-md-6 col-lg-4&quot;&gt;
+      &lt;div class&#x3D;&quot;feature-card&quot;&gt;
+        &lt;i class&#x3D;&quot;bi bi-star-fill&quot;&gt;&lt;/i&gt;
+        &lt;h5&gt;Rated by riders&lt;/h5&gt;
+        &lt;p&gt;Read station reviews, rate your ride when you finish, and report a faulty bike in two taps.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;h2 class&#x3D;&quot;mt-5 pt-3 mb-3&quot;&gt;Pricing&lt;/h2&gt;
+  &lt;table class&#x3D;&quot;table w-auto&quot;&gt;
+    &lt;thead class&#x3D;&quot;table-light&quot;&gt;
+      &lt;tr&gt;&lt;th&gt;Bike&lt;/th&gt;&lt;th&gt;Unlock&lt;/th&gt;&lt;th&gt;Per minute&lt;/th&gt;&lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;&lt;td&gt;&lt;img src&#x3D;&quot;images/bike-standard.svg&quot; class&#x3D;&quot;bike-pic me-2&quot; alt&#x3D;&quot;&quot;&gt;Standard&lt;/td&gt;&lt;td&gt;£1.00&lt;/td&gt;&lt;td&gt;5p&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;&lt;img src&#x3D;&quot;images/bike-electric.svg&quot; class&#x3D;&quot;bike-pic me-2&quot; alt&#x3D;&quot;&quot;&gt;Electric&lt;/td&gt;&lt;td&gt;£1.00&lt;/td&gt;&lt;td&gt;20p&lt;/td&gt;&lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+  &lt;p class&#x3D;&quot;text-muted mb-0&quot;&gt;Rides starting in the outer zone get 10% off.
+    Riding often? &lt;a routerLink&#x3D;&quot;/plans&quot;&gt;See our passes&lt;/a&gt;.&lt;/p&gt;
+
+  &lt;!-- frequently asked questions --&gt;
+  &lt;h2 class&#x3D;&quot;mt-5 pt-4 mb-3&quot;&gt;Questions riders ask&lt;/h2&gt;
+  &lt;div class&#x3D;&quot;faq mb-2&quot;&gt;
+    &lt;details&gt;
+      &lt;summary&gt;Do I need an account?&lt;/summary&gt;
+      &lt;p&gt;You can browse stations and the map without one. You need a free account to reserve, ride or book a bike.&lt;/p&gt;
+    &lt;/details&gt;
+    &lt;details&gt;
+      &lt;summary&gt;How is the price worked out?&lt;/summary&gt;
+      &lt;p&gt;£1 to unlock, then 5p a minute on a standard bike or 20p a minute on an electric bike.
+        Rides that start in the outer zone get 10% off, and a pass covers the unlock fee and your first minutes.&lt;/p&gt;
+    &lt;/details&gt;
+    &lt;details&gt;
+      &lt;summary&gt;What if the station I&#x27;m riding to is full?&lt;/summary&gt;
+      &lt;p&gt;When you return the bike, the app suggests the nearest stations that have free docks.&lt;/p&gt;
+    &lt;/details&gt;
+    &lt;details&gt;
+      &lt;summary&gt;Can I cancel a reservation or booking?&lt;/summary&gt;
+      &lt;p&gt;Yes. Open My ride and cancel it there. Bookings that aren&#x27;t collected in time are marked as missed.&lt;/p&gt;
+    &lt;/details&gt;
+    &lt;details&gt;
+      &lt;summary&gt;Something&#x27;s wrong with my bike. What do I do?&lt;/summary&gt;
+      &lt;p&gt;Use Report a problem on the station page or in your ride history. The bike is taken out of service
+        and our mechanics can see the fault straight away.&lt;/p&gt;
+    &lt;/details&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="styleData">
+                <p class="comment">
+                    <code>./home.css</code>
+                </p>
+                <pre class="line-numbers"><code class="language-scss"></code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><section class="hero mb-5">  <div class="container">    <div class="row align-items-center g-5">      <div class="col-lg-6">        <span class="hero-pill">Standard and electric bikes</span>        <h1 class="display-4 mb-3">Ride across <span class="text-gradient">London</span></h1>        <p class="lead mb-4">          {{ totalStations() }} docking stations, standard and electric bikes,          ready when you are.        </p>        <a class="btn btn-success btn-lg me-2 mb-2" routerLink="/stations">Find a station</a>        <a class="btn btn-outline-success btn-lg mb-2" routerLink="/map">Open the map</a>      </div>      <div class="col-lg-6">        <img src="images/station.svg" class="img-fluid hero-picture" alt="Docking station with bikes">      </div>    </div>    <!-- quick facts -->    <div class="row g-3 mt-4">      <div class="col-6 col-lg-3">        <div class="hero-stat">          <i class="bi bi-geo-alt-fill"></i>          <div>            <div class="hero-stat-value">{{ totalStations() }}</div>            <div class="hero-stat-label">docking stations</div>          </div>        </div>      </div>      <div class="col-6 col-lg-3">        <div class="hero-stat">          <i class="bi bi-lightning-charge-fill"></i>          <div>            <div class="hero-stat-value">2 types</div>            <div class="hero-stat-label">standard and electric</div>          </div>        </div>      </div>      <div class="col-6 col-lg-3">        <div class="hero-stat">          <i class="bi bi-clock-fill"></i>          <div>            <div class="hero-stat-value">24/7</div>            <div class="hero-stat-label">ride any time</div>          </div>        </div>      </div>      <div class="col-6 col-lg-3">        <div class="hero-stat">          <i class="bi bi-unlock-fill"></i>          <div>            <div class="hero-stat-value">£1</div>            <div class="hero-stat-label">to unlock a bike</div>          </div>        </div>      </div>    </div>  </div></section><div class="container">  <h2 class="text-center mb-1">How it works</h2>  <p class="text-center text-muted mb-5">Three steps from the station to your destination</p>  <div class="row g-4 steps">    <div class="col-md-4">      <div class="step-card">        <div class="step-icon"><i class="bi bi-search"></i><span class="step-number">1</span></div>        <h5>Find a bike</h5>        <p class="text-muted mb-0">Search stations by name or zone and see how many bikes and free docks each one has.</p>      </div>    </div>    <div class="col-md-4">      <div class="step-card">        <div class="step-icon"><i class="bi bi-unlock-fill"></i><span class="step-number">2</span></div>        <h5>Reserve and ride</h5>        <p class="text-muted mb-0">Hold a bike for 10 minutes, unlock it at the station, and ride anywhere in London.</p>      </div>    </div>    <div class="col-md-4">      <div class="step-card">        <div class="step-icon"><i class="bi bi-credit-card-fill"></i><span class="step-number">3</span></div>        <h5>Return and pay</h5>        <p class="text-muted mb-0">Dock at any station with a free space and pay by card when your ride ends.</p>      </div>    </div>  </div>  <!-- about the service -->  <div class="row justify-content-center mt-5 pt-4">    <div class="col-lg-8 text-center">      <h2 class="mb-3">Why ride with Smart Bike Share</h2>      <p class="about-lead mb-5">        Smart Bike Share London puts standard and electric bikes at docking stations across the city.        Check live availability before you leave, hold a bike while you walk to it, or book one for later.        Then ride, dock at any station with a free space, and pay only for the minutes you use.      </p>    </div>  </div>  <div class="row g-4">    <div class="col-md-6 col-lg-4">      <div class="feature-card">        <i class="bi bi-geo-alt-fill"></i>        <h5>Live availability</h5>        <p>See bikes and free docks at every station, colour-coded green, amber and red, before you set off.</p>      </div>    </div>    <div class="col-md-6 col-lg-4">      <div class="feature-card">        <i class="bi bi-map-fill"></i>        <h5>Map and walking route</h5>        <p>Find the stations nearest to you and get a walking route with the distance and time.</p>      </div>    </div>    <div class="col-md-6 col-lg-4">      <div class="feature-card">        <i class="bi bi-calendar-check-fill"></i>        <h5>Reserve or book ahead</h5>        <p>Hold a bike for 10 minutes, or book one up to 7 days ahead for your commute.</p>      </div>    </div>    <div class="col-md-6 col-lg-4">      <div class="feature-card">        <i class="bi bi-lightning-charge-fill"></i>        <h5>Electric bikes</h5>        <p>E-bikes for longer trips and hills. We only offer ones with at least 20% battery.</p>      </div>    </div>    <div class="col-md-6 col-lg-4">      <div class="feature-card">        <i class="bi bi-wallet2"></i>        <h5>Passes that save money</h5>        <p>Pay as you go, or buy a ride bundle, weekly or monthly pass that covers the unlock fee and your first minutes.</p>      </div>    </div>    <div class="col-md-6 col-lg-4">      <div class="feature-card">        <i class="bi bi-star-fill"></i>        <h5>Rated by riders</h5>        <p>Read station reviews, rate your ride when you finish, and report a faulty bike in two taps.</p>      </div>    </div>  </div>  <h2 class="mt-5 pt-3 mb-3">Pricing</h2>  <table class="table w-auto">    <thead class="table-light">      <tr><th>Bike</th><th>Unlock</th><th>Per minute</th></tr>    </thead>    <tbody>      <tr><td><img src="images/bike-standard.svg" class="bike-pic me-2" alt="">Standard</td><td>£1.00</td><td>5p</td></tr>      <tr><td><img src="images/bike-electric.svg" class="bike-pic me-2" alt="">Electric</td><td>£1.00</td><td>20p</td></tr>    </tbody>  </table>  <p class="text-muted mb-0">Rides starting in the outer zone get 10% off.    Riding often? <a routerLink="/plans">See our passes</a>.</p>  <!-- frequently asked questions -->  <h2 class="mt-5 pt-4 mb-3">Questions riders ask</h2>  <div class="faq mb-2">    <details>      <summary>Do I need an account?</summary>      <p>You can browse stations and the map without one. You need a free account to reserve, ride or book a bike.</p>    </details>    <details>      <summary>How is the price worked out?</summary>      <p>£1 to unlock, then 5p a minute on a standard bike or 20p a minute on an electric bike.        Rides that start in the outer zone get 10% off, and a pass covers the unlock fee and your first minutes.</p>    </details>    <details>      <summary>What if the station I\'m riding to is full?</summary>      <p>When you return the bike, the app suggests the nearest stations that have free docks.</p>    </details>    <details>      <summary>Can I cancel a reservation or booking?</summary>      <p>Yes. Open My ride and cancel it there. Bookings that aren\'t collected in time are marked as missed.</p>    </details>    <details>      <summary>Something\'s wrong with my bike. What do I do?</summary>      <p>Use Report a problem on the station page or in your ride history. The bike is taken out of service        and our mechanics can see the fault straight away.</p>    </details>  </div></div></div>'
+    var COMPONENTS = [{'name': 'AdminDashboard', 'selector': 'app-admin-dashboard'},{'name': 'AdminReviews', 'selector': 'app-admin-reviews'},{'name': 'App', 'selector': 'app-root'},{'name': 'BarChart', 'selector': 'app-bar-chart'},{'name': 'BookLater', 'selector': 'app-book-later'},{'name': 'Fault', 'selector': 'app-fault'},{'name': 'Faults', 'selector': 'app-faults'},{'name': 'Home', 'selector': 'app-home'},{'name': 'Login', 'selector': 'app-login'},{'name': 'ManageBikes', 'selector': 'app-manage-bikes'},{'name': 'ManageStations', 'selector': 'app-manage-stations'},{'name': 'MyBookings', 'selector': 'app-my-bookings'},{'name': 'MyRide', 'selector': 'app-my-ride'},{'name': 'Plans', 'selector': 'app-plans'},{'name': 'Profile', 'selector': 'app-profile'},{'name': 'Receipt', 'selector': 'app-receipt'},{'name': 'Register', 'selector': 'app-register'},{'name': 'ReportProblem', 'selector': 'app-report-problem'},{'name': 'RideHistory', 'selector': 'app-ride-history'},{'name': 'Station', 'selector': 'app-station'},{'name': 'StationMap', 'selector': 'app-station-map'},{'name': 'Stations', 'selector': 'app-stations'}];
+    var DIRECTIVES = [];
+    var ACTUAL_COMPONENT = {'name': 'Home'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'Home.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var updateDarkModeSwitchOffset = function () {
+                    var content = document.querySelector('.content');
+                    var scrollbarWidth = 0;
+
+                    if (content) {
+                         scrollbarWidth = Math.max(0, content.offsetWidth - content.clientWidth);
+                    }
+
+                    document.documentElement.style.setProperty(
+                         '--content-scrollbar-width',
+                         scrollbarWidth + 'px'
+                    );
+               };
+
+               updateDarkModeSwitchOffset();
+               requestAnimationFrame(updateDarkModeSwitchOffset);
+               window.addEventListener('resize', updateDarkModeSwitchOffset);
+
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>

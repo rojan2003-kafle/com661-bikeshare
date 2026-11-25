@@ -1,0 +1,1683 @@
+<!doctype html>
+<html class="no-js" lang="">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="x-ua-compatible" content="ie=edge">
+        <title>Smart Bike Share London - Angular front end</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="icon" type="image/x-icon" href="../images/favicon.ico">
+	   <link rel="stylesheet" href="../styles/style.css">
+        <link rel="stylesheet" href="../styles/dark.css">
+    </head>
+    <body>
+          <script>
+               // Blocking script to avoid flickering dark mode
+               // Dark mode toggle button
+               var useDark = window.matchMedia('(prefers-color-scheme: dark)');
+               var darkModeState = useDark.matches;
+               var $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var $darkModeToggles = document.querySelectorAll('.dark-mode-switch');
+               var darkModeStateLocal = localStorage.getItem('compodoc_darkmode-state');
+
+               function checkToggle(check) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].checked = check;
+                    }
+               }
+
+               function toggleDarkMode(state) {
+                    if (window.localStorage) {
+                         localStorage.setItem('compodoc_darkmode-state', state);
+                    }
+
+                    checkToggle(state);
+
+                    const hasClass = document.body.classList.contains('dark');
+
+                    if (state) {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.add('dark');
+                         }
+                         if (!hasClass) {
+                              document.body.classList.add('dark');
+                         }
+                    } else {
+                         for (var i = 0; i < $darkModeToggles.length; i++) {
+                              $darkModeToggles[i].classList.remove('dark');
+                         }
+                         if (hasClass) {
+                              document.body.classList.remove('dark');
+                         }
+                    }
+               }
+
+               useDark.addEventListener('change', function (evt) {
+                    toggleDarkMode(evt.matches);
+               });
+               if (darkModeStateLocal) {
+                    darkModeState = darkModeStateLocal === 'true';
+               }
+               toggleDarkMode(darkModeState);
+          </script>
+          <script>
+              // --- Iframe navigation tracking for Template Playground ---
+              function sendCurrentUrlToParent() {
+                  if (window.parent && window.parent !== window) {
+                      window.parent.postMessage({
+                          type: 'compodoc-iframe-navigate',
+                          url: window.location.pathname + window.location.hash
+                      }, '*');
+                  }
+              }
+              window.addEventListener('hashchange', sendCurrentUrlToParent, false);
+              window.addEventListener('popstate', sendCurrentUrlToParent, false);
+              window.addEventListener('DOMContentLoaded', sendCurrentUrlToParent, false);
+          </script>
+
+        <div class="navbar navbar-default navbar-fixed-top d-md-none p-0">
+               <div class="d-flex">
+                    <a href="../" class="navbar-brand">Smart Bike Share London - Angular front end</a>
+                    <button type="button" class="btn btn-default btn-menu ion-ios-menu" id="btn-menu"></button>
+               </div>
+        </div>
+
+        <div class="xs-menu menu" id="mobile-menu">
+                <div id="book-search-input" role="search">
+    <input type="text" placeholder="Type to search">
+    <button type="button"
+        class="search-input-clear"
+        aria-label="Clear search"
+        data-search-input-clear>&times;</button>
+</div>
+            <compodoc-menu></compodoc-menu>
+        </div>
+
+        <div class="container-fluid main">
+           <div class="row main">
+               <div class="d-none d-md-block menu">
+                   <compodoc-menu mode="normal"></compodoc-menu>
+               </div>
+               <!-- START CONTENT -->
+               <div class="content component">
+                   <div class="content-data">
+
+
+
+
+
+
+
+
+<ol class="breadcrumb">
+  <li class="breadcrumb-item">Components</li>
+  <li class="breadcrumb-item"
+  >
+  ManageStations</li>
+</ol>
+
+<div class="io-file io-file-path" data-compodoc="entity-file-path">
+    <span class="icon ion-ios-document" aria-hidden="true"></span>
+    <code>src/app/components/manage-stations/manage-stations.ts</code>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+        <li class="nav-item">
+            <a href="#info" class="nav-link active"
+                role="tab" id="info-tab" data-bs-toggle="tab" data-link="info">Info</a>
+        </li>
+        <li class="nav-item">
+            <a href="#api" class="nav-link"
+                role="tab" id="api-tab" data-bs-toggle="tab" data-link="api">API</a>
+        </li>
+        <li class="nav-item">
+            <a href="#source" class="nav-link"
+                role="tab" id="source-tab" data-bs-toggle="tab" data-link="source">Source</a>
+        </li>
+        <li class="nav-item">
+            <a href="#templateData" class="nav-link"
+                role="tab" id="templateData-tab" data-bs-toggle="tab" data-link="template">Template</a>
+        </li>
+        <li class="nav-item">
+            <a href="#styleData" class="nav-link"
+                role="tab" id="styleData-tab" data-bs-toggle="tab" data-link="style">Styles</a>
+        </li>
+        <li class="nav-item">
+            <a href="#tree" class="nav-link"
+                role="tab" id="tree-tab" data-bs-toggle="tab" data-link="dom-tree">DOM Tree</a>
+        </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade active in" id="info">
+
+
+
+
+<section data-compodoc="block-metadata">
+    <h3>Metadata</h3>
+    <table class="table table-sm table-hover metadata">
+        <tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+            <tr>
+                <td class="col-md-3">selector</td>
+                <td class="col-md-9"><code>app-manage-stations</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">standalone</td>
+                <td class="col-md-9"><code>true</code></td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">imports</td>
+                <td class="col-md-9">
+                        <div>        <code><a href="https://angular.dev/api/forms/ReactiveFormsModule" target="_blank" >ReactiveFormsModule</a></code>
+</div>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="col-md-3">styleUrls</td>
+                <td class="col-md-9"><code>./manage-stations.css</code></td>
+            </tr>
+
+
+
+
+            <tr>
+                <td class="col-md-3">templateUrl</td>
+                <td class="col-md-9"><code>./manage-stations.html</code></td>
+            </tr>
+
+
+
+            <tr>
+                <td class="col-md-3">styleUrl</td>
+                <td class="col-md-9"><code>./manage-stations.css</code></td>
+            </tr>
+
+
+
+
+
+        </tbody>
+    </table>
+</section>
+
+        <section data-compodoc="block-relationships">
+            <h3>Relationships</h3>
+
+            <div class="row pt-3">
+                <div class="col-sm-6">
+                    <h4>Used by</h4>
+                        <p class="comment"><i>No results matching.</i></p>
+                </div>
+
+                <div class="col-sm-6">
+                    <h4>Depends on</h4>
+                        <ul class="list-unstyled relationships-list">
+                                <li>
+                                            <code><a href="https://angular.dev/api/forms/ReactiveFormsModule" target="_blank" >ReactiveFormsModule</a></code>
+                                </li>
+                        </ul>
+                </div>
+            </div>
+        </section>
+</div>
+
+    <div class="tab-pane fade " id="api">    <section data-compodoc="block-index">
+    <h3 id="index">Index</h3>
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Properties</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#editingId" >editingId</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#error" >error</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#form" >form</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#lastPage" >lastPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#message" >message</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#page" >page</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#searchText" >searchText</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#showForm" >showForm</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--property" aria-hidden="true">P</span>
+                                <a href="#stations" >stations</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="table table-sm table-bordered index-table">
+            <tbody>
+                <tr>
+                    <td class="col-md-3">
+                        <h6><b>Methods</b></h6>
+                    </td>
+                    <td class="col-md-9">
+                        <ul class="index-list">
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                    <span class="modifier">Private</span>
+                                <a href="#clearMessages" >clearMessages</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#closeForm" >closeForm</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#loadPage" >loadPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#nextPage" >nextPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#ngOnInit" >ngOnInit</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#previousPage" >previousPage</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#remove" >remove</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#save" >save</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#search" >search</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#show" >show</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#startAdd" >startAdd</a>
+                            </li>
+                            <li>
+                                <span class="reference-badge reference-badge--method" aria-hidden="true">M</span>
+                                <a href="#startEdit" >startEdit</a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
+
+
+</section>
+
+    <section data-compodoc="block-constructor">
+    <h3 id="constructor">Constructor</h3>
+        <table class="table table-sm table-bordered">
+            <tbody>
+                <tr>
+                    <td class="col-md-4">
+<code>constructor(stationData: <a href="../injectables/StationData.html" target="_self">StationData</a>, adminData: <a href="../injectables/AdminData.html" target="_self">AdminData</a>)</code>
+                    </td>
+                </tr>
+                        <tr>
+                            <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="31" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:31</a></div>
+                            </td>
+                        </tr>
+
+                <tr>
+                    <td class="col-md-4">
+                            <div>
+                                    <b>Parameters :</b>
+                                    <table class="params">
+                                        <thead>
+                                            <tr>
+                                                <td>Name</td>
+                                                    <td>Type</td>
+                                                <td>Optional</td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                                <tr>
+                                                        <td>stationData</td>
+                                                  
+                                                        <td>
+                                                                        <code><a href="../injectables/StationData.html" target="_self" >StationData</a></code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                                <tr>
+                                                        <td>adminData</td>
+                                                  
+                                                        <td>
+                                                                        <code><a href="../injectables/AdminData.html" target="_self" >AdminData</a></code>
+                                                        </td>
+                                                  
+                                                    <td>
+                                                            No
+                                                    </td>
+                                                    
+                                                </tr>
+                                        </tbody>
+                                    </table>
+                            </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</section>
+
+
+
+
+
+    <section data-compodoc="block-methods">
+    
+    <h3 id="methods">
+        Methods
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="clearMessages"></a>
+                    <span class="name">
+                            <span class="modifier">Private</span>
+                        <span ><b>clearMessages</b></span>
+                        <a href="#clearMessages"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+                        <span class="modifier-icon icon ion-ios-reset"></span>
+                    <code>clearMessages()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="71"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:71</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="closeForm"></a>
+                    <span class="name">
+                        <span ><b>closeForm</b></span>
+                        <a href="#closeForm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>closeForm()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="94"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:94</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="loadPage"></a>
+                    <span class="name">
+                        <span ><b>loadPage</b></span>
+                        <a href="#loadPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>loadPage()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="39"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:39</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="nextPage"></a>
+                    <span class="name">
+                        <span ><b>nextPage</b></span>
+                        <a href="#nextPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>nextPage()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="52"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:52</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="ngOnInit"></a>
+                    <span class="name">
+                        <span ><b>ngOnInit</b></span>
+                        <a href="#ngOnInit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>ngOnInit()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="35"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:35</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="previousPage"></a>
+                    <span class="name">
+                        <span ><b>previousPage</b></span>
+                        <a href="#previousPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>previousPage()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="59"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:59</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="remove"></a>
+                    <span class="name">
+                        <span ><b>remove</b></span>
+                        <a href="#remove"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>remove(station: <a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank">any</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="121"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:121</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>station</td>
+                                            <td>
+                                                            <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="save"></a>
+                    <span class="name">
+                        <span ><b>save</b></span>
+                        <a href="#save"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>save()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="98"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:98</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="search"></a>
+                    <span class="name">
+                        <span ><b>search</b></span>
+                        <a href="#search"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>search(text: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="46"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:46</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>text</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="show"></a>
+                    <span class="name">
+                        <span ><b>show</b></span>
+                        <a href="#show"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>show(field: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank">string</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="66"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:66</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>field</td>
+                                            <td>
+                                                            <code><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/string" target="_blank" >string</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="startAdd"></a>
+                    <span class="name">
+                        <span ><b>startAdd</b></span>
+                        <a href="#startAdd"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>startAdd()</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="77"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:77</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="startEdit"></a>
+                    <span class="name">
+                        <span ><b>startEdit</b></span>
+                        <a href="#startEdit"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td class="col-md-4">
+<code>startEdit(station: <a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank">any</a>)</code>
+                </td>
+            </tr>
+
+
+                    <tr>
+                        <td class="col-md-4">
+                            <div class="io-line">Defined in <a href="" data-line="84"
+                                    class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:84</a></div>
+                        </td>
+                    </tr>
+
+
+            <tr>
+                <td class="col-md-4">
+
+                            <div class="io-description">
+                                <b>Parameters :</b>
+                                
+                                <table class="params">
+                                    <thead>
+                                        <tr>
+                                            <td>Name</td>
+                                                <td>Type</td>
+                                            <td>Optional</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                                <td>station</td>
+                                            <td>
+                                                            <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >any</a></code>
+                                            </td>
+
+                                            <td>
+                                                    No
+                                            </td>
+
+
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <div class="io-description">
+                            <b>Returns : </b>        <code><a href="https://www.typescriptlang.org/docs/handbook/basic-types.html" target="_blank" >void</a></code>
+
+                        </div>
+                            <div class="io-description">
+                                
+                            </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+    <section data-compodoc="block-properties">
+    
+    <h3 id="inputs">
+        Properties
+    </h3>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="editingId"></a>
+                    <span class="name">
+                        <span ><b>editingId</b></span>
+                        <a href="#editingId"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;string | null&gt;(null)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="18" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:18</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="error"></a>
+                    <span class="name">
+                        <span ><b>error</b></span>
+                        <a href="#error"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="20" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:20</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="form"></a>
+                    <span class="name">
+                        <span ><b>form</b></span>
+                        <a href="#form"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>new FormGroup({
+    name: new FormControl(&#x27;&#x27;, [Validators.required, Validators.minLength(3), Validators.maxLength(100)]),
+    address: new FormControl(&#x27;&#x27;, [Validators.required, Validators.minLength(5), Validators.maxLength(200)]),
+    lat: new FormControl&lt;number | null&gt;(null, [Validators.required, Validators.min(51.25), Validators.max(51.75)]),
+    lng: new FormControl&lt;number | null&gt;(null, [Validators.required, Validators.min(-0.55), Validators.max(0.35)]),
+    total_docks: new FormControl&lt;number | null&gt;(20, [Validators.required, Validators.min(1), Validators.max(100),
+                                                     Validators.pattern(/^\d+$/)]),
+    zone: new FormControl(&#x27;&#x27;, [Validators.required])
+  })</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="23" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:23</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="lastPage"></a>
+                    <span class="name">
+                        <span ><b>lastPage</b></span>
+                        <a href="#lastPage"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(1)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="15" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:15</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="message"></a>
+                    <span class="name">
+                        <span ><b>message</b></span>
+                        <a href="#message"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="19" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:19</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="page"></a>
+                    <span class="name">
+                        <span ><b>page</b></span>
+                        <a href="#page"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(1)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="14" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:14</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="searchText"></a>
+                    <span class="name">
+                        <span ><b>searchText</b></span>
+                        <a href="#searchText"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(&#x27;&#x27;)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="16" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:16</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="showForm"></a>
+                    <span class="name">
+                        <span ><b>showForm</b></span>
+                        <a href="#showForm"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal(false)</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="17" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:17</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+    <table class="table table-sm table-bordered">
+        <tbody>
+            <tr>
+                <td class="col-md-4">
+                    <a name="stations"></a>
+                    <span class="name">
+                        <span ><b>stations</b></span>
+                        <a href="#stations"><span class="icon ion-ios-link"></span></a>
+                    </span>
+                </td>
+            </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Type : </i>    <code>unknown</code>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="col-md-4">
+                        <i>Default value : </i><code>signal&lt;any[]&gt;([])</code>
+                    </td>
+                </tr>
+                    <tr>
+                        <td class="col-md-4">
+                                <div class="io-line">Defined in <a href="" data-line="13" class="link-to-prism">src/app/components/manage-stations/manage-stations.ts:13</a></div>
+                        </td>
+                    </tr>
+
+
+        </tbody>
+    </table>
+</section>
+
+</div>
+
+
+    <div class="tab-pane fade  tab-source-code" id="source">
+        <pre class="line-numbers compodoc-sourcecode"><code class="language-typescript">import { Component, signal } from &#x27;@angular/core&#x27;;
+import { ReactiveFormsModule, FormGroup, FormControl, Validators } from &#x27;@angular/forms&#x27;;
+import { StationData } from &#x27;../../services/station-data&#x27;;
+import { AdminData } from &#x27;../../services/admin-data&#x27;;
+
+@Component({
+  imports: [ReactiveFormsModule],
+  selector: &#x27;app-manage-stations&#x27;,
+  styleUrl: &#x27;./manage-stations.css&#x27;,
+  templateUrl: &#x27;./manage-stations.html&#x27;,
+})
+export class ManageStations {
+  stations &#x3D; signal&lt;any[]&gt;([]);
+  page &#x3D; signal(1);
+  lastPage &#x3D; signal(1);
+  searchText &#x3D; signal(&#x27;&#x27;);
+  showForm &#x3D; signal(false);
+  editingId &#x3D; signal&lt;string | null&gt;(null);     // null &#x3D; adding a new station
+  message &#x3D; signal(&#x27;&#x27;);
+  error &#x3D; signal(&#x27;&#x27;);
+
+  // the same rules the API checks in read_station_fields()
+  form &#x3D; new FormGroup({
+    name: new FormControl(&#x27;&#x27;, [Validators.required, Validators.minLength(3), Validators.maxLength(100)]),
+    address: new FormControl(&#x27;&#x27;, [Validators.required, Validators.minLength(5), Validators.maxLength(200)]),
+    lat: new FormControl&lt;number | null&gt;(null, [Validators.required, Validators.min(51.25), Validators.max(51.75)]),
+    lng: new FormControl&lt;number | null&gt;(null, [Validators.required, Validators.min(-0.55), Validators.max(0.35)]),
+    total_docks: new FormControl&lt;number | null&gt;(20, [Validators.required, Validators.min(1), Validators.max(100),
+                                                     Validators.pattern(/^\d+$/)]),
+    zone: new FormControl(&#x27;&#x27;, [Validators.required])
+  });
+
+  constructor(private stationData: StationData, private adminData: AdminData) { }
+
+  ngOnInit() {
+    this.loadPage();
+  }
+
+  loadPage() {
+    this.stationData.getStations(this.page(), this.searchText()).subscribe(response &#x3D;&gt; {
+      this.stations.set(response.data);
+      this.lastPage.set(Math.max(1, response.total_pages));
+    });
+  }
+
+  search(text: string) {
+    this.searchText.set(text.trim());
+    this.page.set(1);
+    this.loadPage();
+  }
+
+  nextPage() {
+    if (this.page() &lt; this.lastPage()) {
+      this.page.set(this.page() + 1);
+      this.loadPage();
+    }
+  }
+
+  previousPage() {
+    if (this.page() &gt; 1) {
+      this.page.set(this.page() - 1);
+      this.loadPage();
+    }
+  }
+
+  show(field: string) {
+    const control &#x3D; this.form.get(field)!;
+    return control.touched &amp;&amp; control.invalid;
+  }
+
+  private clearMessages() {
+    this.message.set(&#x27;&#x27;);
+    this.error.set(&#x27;&#x27;);
+  }
+
+  // ---------- add / edit ----------
+  startAdd() {
+    this.clearMessages();
+    this.editingId.set(null);
+    this.form.reset({ name: &#x27;&#x27;, address: &#x27;&#x27;, lat: null, lng: null, total_docks: 20, zone: &#x27;&#x27; });
+    this.showForm.set(true);
+  }
+
+  startEdit(station: any) {
+    this.clearMessages();
+    this.editingId.set(station.station_id);
+    const [lng, lat] &#x3D; station.location.coordinates;      // GeoJSON stores [lng, lat]
+    this.form.reset({ name: station.name, address: station.address, lat: lat, lng: lng,
+                      total_docks: station.total_docks, zone: station.zone });
+    this.showForm.set(true);
+    window.scrollTo({ top: 0, behavior: &#x27;smooth&#x27; });
+  }
+
+  closeForm() {
+    this.showForm.set(false);
+  }
+
+  save() {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      return;
+    }
+    this.clearMessages();
+    const values &#x3D; this.form.value;
+    const request &#x3D; this.editingId()
+      ? this.adminData.editStation(this.editingId()!, values)
+      : this.adminData.addStation(values);
+    request.subscribe({
+      next: response &#x3D;&gt; {
+        this.message.set(this.editingId() ? &#x60;Station ${this.editingId()} updated&#x60;
+                                          : &#x60;Station ${response.station.station_id} created&#x60;);
+        this.showForm.set(false);
+        this.loadPage();
+      },
+      // e.g. &quot;12 bikes are docked here - total_docks can&#x27;t be lower than that&quot;
+      error: err &#x3D;&gt; this.error.set(err.error?.error || &#x27;Could not save the station&#x27;)
+    });
+  }
+
+  // ---------- delete ----------
+  remove(station: any) {
+    if (!confirm(&#x60;Delete ${station.name}? This cannot be undone.&#x60;)) {
+      return;
+    }
+    this.clearMessages();
+    this.adminData.deleteStation(station.station_id).subscribe({
+      next: () &#x3D;&gt; {
+        this.message.set(&#x60;Station ${station.station_id} deleted&#x60;);
+        this.loadPage();
+      },
+      // the API refuses while bikes are still docked there
+      error: err &#x3D;&gt; this.error.set(err.error?.error || &#x27;Could not delete the station&#x27;)
+    });
+  }
+}</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="templateData">
+        <pre class="line-numbers"><code class="language-html">&lt;div class&#x3D;&quot;container mt-4 mb-5&quot;&gt;
+    &lt;div class&#x3D;&quot;d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3&quot;&gt;
+      &lt;h1 class&#x3D;&quot;mb-0&quot;&gt;Manage stations&lt;/h1&gt;
+      &lt;button class&#x3D;&quot;btn btn-success&quot; (click)&#x3D;&quot;startAdd()&quot;&gt;+ Add station&lt;/button&gt;
+    &lt;/div&gt;
+  
+    @if (message()) {
+      &lt;div class&#x3D;&quot;alert alert-success&quot;&gt;{{ message() }}&lt;/div&gt;
+    }
+    @if (error()) {
+      &lt;div class&#x3D;&quot;alert alert-danger&quot;&gt;{{ error() }}&lt;/div&gt;
+    }
+  
+    @if (showForm()) {
+      &lt;form class&#x3D;&quot;card card-body mb-4&quot; [formGroup]&#x3D;&quot;form&quot; (ngSubmit)&#x3D;&quot;save()&quot; novalidate&gt;
+        &lt;h5 class&#x3D;&quot;mb-3&quot;&gt;{{ editingId() ? &#x27;Edit station &#x27; + editingId() : &#x27;New station&#x27; }}&lt;/h5&gt;
+        &lt;div class&#x3D;&quot;row g-3&quot;&gt;
+          &lt;div class&#x3D;&quot;col-md-6&quot;&gt;
+            &lt;label class&#x3D;&quot;form-label&quot;&gt;Name&lt;/label&gt;
+            &lt;input class&#x3D;&quot;form-control&quot; formControlName&#x3D;&quot;name&quot; placeholder&#x3D;&quot;e.g. Market Street, Soho&quot; [class.is-invalid]&#x3D;&quot;show(&#x27;name&#x27;)&quot;&gt;
+            &lt;div class&#x3D;&quot;invalid-feedback&quot;&gt;3–100 characters.&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class&#x3D;&quot;col-md-6&quot;&gt;
+            &lt;label class&#x3D;&quot;form-label&quot;&gt;Address&lt;/label&gt;
+            &lt;input class&#x3D;&quot;form-control&quot; formControlName&#x3D;&quot;address&quot; placeholder&#x3D;&quot;e.g. 12 Market Street, Soho, London W1 2AB&quot; [class.is-invalid]&#x3D;&quot;show(&#x27;address&#x27;)&quot;&gt;
+            &lt;div class&#x3D;&quot;invalid-feedback&quot;&gt;5–200 characters.&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class&#x3D;&quot;col-6 col-md-3&quot;&gt;
+            &lt;label class&#x3D;&quot;form-label&quot;&gt;Latitude&lt;/label&gt;
+            &lt;input type&#x3D;&quot;number&quot; step&#x3D;&quot;0.000001&quot; class&#x3D;&quot;form-control&quot; formControlName&#x3D;&quot;lat&quot; placeholder&#x3D;&quot;51.5073&quot; [class.is-invalid]&#x3D;&quot;show(&#x27;lat&#x27;)&quot;&gt;
+            &lt;div class&#x3D;&quot;invalid-feedback&quot;&gt;Must be in London (51.25 to 51.75).&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class&#x3D;&quot;col-6 col-md-3&quot;&gt;
+            &lt;label class&#x3D;&quot;form-label&quot;&gt;Longitude&lt;/label&gt;
+            &lt;input type&#x3D;&quot;number&quot; step&#x3D;&quot;0.000001&quot; class&#x3D;&quot;form-control&quot; formControlName&#x3D;&quot;lng&quot; placeholder&#x3D;&quot;-0.1276&quot; [class.is-invalid]&#x3D;&quot;show(&#x27;lng&#x27;)&quot;&gt;
+            &lt;div class&#x3D;&quot;invalid-feedback&quot;&gt;Must be in London (-0.55 to 0.35).&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class&#x3D;&quot;col-6 col-md-3&quot;&gt;
+            &lt;label class&#x3D;&quot;form-label&quot;&gt;Total docks&lt;/label&gt;
+            &lt;input type&#x3D;&quot;number&quot; class&#x3D;&quot;form-control&quot; formControlName&#x3D;&quot;total_docks&quot; [class.is-invalid]&#x3D;&quot;show(&#x27;total_docks&#x27;)&quot;&gt;
+            &lt;div class&#x3D;&quot;invalid-feedback&quot;&gt;A whole number from 1 to 100.&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class&#x3D;&quot;col-6 col-md-3&quot;&gt;
+            &lt;label class&#x3D;&quot;form-label&quot;&gt;Zone&lt;/label&gt;
+            &lt;select class&#x3D;&quot;form-select&quot; formControlName&#x3D;&quot;zone&quot; [class.is-invalid]&#x3D;&quot;show(&#x27;zone&#x27;)&quot;&gt;
+              &lt;option value&#x3D;&quot;&quot;&gt;Choose…&lt;/option&gt;
+              &lt;option value&#x3D;&quot;central&quot;&gt;Central&lt;/option&gt;
+              &lt;option value&#x3D;&quot;inner&quot;&gt;Inner&lt;/option&gt;
+              &lt;option value&#x3D;&quot;outer&quot;&gt;Outer&lt;/option&gt;
+            &lt;/select&gt;
+            &lt;div class&#x3D;&quot;invalid-feedback&quot;&gt;Please choose a zone.&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class&#x3D;&quot;d-flex gap-2 mt-3&quot;&gt;
+          &lt;button type&#x3D;&quot;submit&quot; class&#x3D;&quot;btn btn-success&quot;&gt;{{ editingId() ? &#x27;Save changes&#x27; : &#x27;Create station&#x27; }}&lt;/button&gt;
+          &lt;button type&#x3D;&quot;button&quot; class&#x3D;&quot;btn btn-outline-secondary&quot; (click)&#x3D;&quot;closeForm()&quot;&gt;Cancel&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    }
+  
+    &lt;form class&#x3D;&quot;d-flex gap-2 mb-3&quot; (submit)&#x3D;&quot;$event.preventDefault(); search(searchBox.value)&quot;&gt;
+      &lt;input #searchBox class&#x3D;&quot;form-control&quot; placeholder&#x3D;&quot;Search by name, area or postcode&quot;&gt;
+      &lt;button class&#x3D;&quot;btn btn-outline-success&quot;&gt;Search&lt;/button&gt;
+    &lt;/form&gt;
+  
+    &lt;div class&#x3D;&quot;table-responsive&quot;&gt;
+      &lt;table class&#x3D;&quot;table table-hover align-middle&quot;&gt;
+        &lt;thead class&#x3D;&quot;table-light&quot;&gt;
+          &lt;tr&gt;
+            &lt;th&gt;ID&lt;/th&gt;&lt;th&gt;Name&lt;/th&gt;&lt;th&gt;Zone&lt;/th&gt;
+            &lt;th class&#x3D;&quot;text-end&quot;&gt;Docked / total&lt;/th&gt;&lt;th class&#x3D;&quot;text-end&quot;&gt;Available&lt;/th&gt;&lt;th class&#x3D;&quot;text-end&quot;&gt;Actions&lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+          @for (s of stations(); track s.station_id) {
+            &lt;tr&gt;
+              &lt;td&gt;{{ s.station_id }}&lt;/td&gt;
+              &lt;td&gt;{{ s.name }}&lt;/td&gt;
+              &lt;td class&#x3D;&quot;text-capitalize&quot;&gt;{{ s.zone }}&lt;/td&gt;
+              &lt;td class&#x3D;&quot;text-end&quot;&gt;{{ s.bikes_docked }} / {{ s.total_docks }}&lt;/td&gt;
+              &lt;td class&#x3D;&quot;text-end&quot;&gt;{{ s.bikes_available }}&lt;/td&gt;
+              &lt;td class&#x3D;&quot;text-end text-nowrap&quot;&gt;
+                &lt;button class&#x3D;&quot;btn btn-outline-primary btn-sm me-1&quot; (click)&#x3D;&quot;startEdit(s)&quot;&gt;Edit&lt;/button&gt;
+                &lt;button class&#x3D;&quot;btn btn-outline-danger btn-sm&quot; (click)&#x3D;&quot;remove(s)&quot;&gt;Delete&lt;/button&gt;
+              &lt;/td&gt;
+            &lt;/tr&gt;
+          } @empty {
+            &lt;tr&gt;&lt;td colspan&#x3D;&quot;6&quot; class&#x3D;&quot;text-muted&quot;&gt;No stations found.&lt;/td&gt;&lt;/tr&gt;
+          }
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+  
+    &lt;div class&#x3D;&quot;row&quot;&gt;
+      &lt;div class&#x3D;&quot;col-4&quot;&gt;
+        &lt;button class&#x3D;&quot;btn btn-success&quot; (click)&#x3D;&quot;previousPage()&quot; [disabled]&#x3D;&quot;page() &#x3D;&#x3D;&#x3D; 1&quot;&gt;Previous&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class&#x3D;&quot;col-4 text-center align-self-center&quot;&gt;Page {{ page() }} of {{ lastPage() }}&lt;/div&gt;
+      &lt;div class&#x3D;&quot;col-4 text-end&quot;&gt;
+        &lt;button class&#x3D;&quot;btn btn-success&quot; (click)&#x3D;&quot;nextPage()&quot; [disabled]&#x3D;&quot;page() &#x3D;&#x3D;&#x3D; lastPage()&quot;&gt;Next&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;</code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="styleData">
+                <p class="comment">
+                    <code>./manage-stations.css</code>
+                </p>
+                <pre class="line-numbers"><code class="language-scss"></code></pre>
+    </div>
+
+    <div class="tab-pane fade " id="tree">
+        <div id="tree-container"></div>
+        <div class="tree-legend">
+            <div class="title">
+                <b>Legend</b>
+            </div>
+            <div>
+                <div class="color htmlelement"></div><span>Html element</span>
+            </div>
+            <div>
+                <div class="color component"></div><span>Component</span>
+            </div>
+            <div>
+                <div class="color directive"></div><span>Html element with directive</span>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+
+<script src="../js/libs/vis-network.min.js"></script>
+<script src="../js/libs/htmlparser.js"></script>
+<script src="../js/libs/deep-iterator.js"></script>
+<script>
+        var COMPONENT_TEMPLATE = '<div><div class="container mt-4 mb-5">    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">      <h1 class="mb-0">Manage stations</h1>      <button class="btn btn-success" (click)="startAdd()">+ Add station</button>    </div>      @if (message()) {      <div class="alert alert-success">{{ message() }}</div>    }    @if (error()) {      <div class="alert alert-danger">{{ error() }}</div>    }      @if (showForm()) {      <form class="card card-body mb-4" [formGroup]="form" (ngSubmit)="save()" novalidate>        <h5 class="mb-3">{{ editingId() ? \'Edit station \' + editingId() : \'New station\' }}</h5>        <div class="row g-3">          <div class="col-md-6">            <label class="form-label">Name</label>            <input class="form-control" formControlName="name" placeholder="e.g. Market Street, Soho" [class.is-invalid]="show(\'name\')">            <div class="invalid-feedback">3–100 characters.</div>          </div>          <div class="col-md-6">            <label class="form-label">Address</label>            <input class="form-control" formControlName="address" placeholder="e.g. 12 Market Street, Soho, London W1 2AB" [class.is-invalid]="show(\'address\')">            <div class="invalid-feedback">5–200 characters.</div>          </div>          <div class="col-6 col-md-3">            <label class="form-label">Latitude</label>            <input type="number" step="0.000001" class="form-control" formControlName="lat" placeholder="51.5073" [class.is-invalid]="show(\'lat\')">            <div class="invalid-feedback">Must be in London (51.25 to 51.75).</div>          </div>          <div class="col-6 col-md-3">            <label class="form-label">Longitude</label>            <input type="number" step="0.000001" class="form-control" formControlName="lng" placeholder="-0.1276" [class.is-invalid]="show(\'lng\')">            <div class="invalid-feedback">Must be in London (-0.55 to 0.35).</div>          </div>          <div class="col-6 col-md-3">            <label class="form-label">Total docks</label>            <input type="number" class="form-control" formControlName="total_docks" [class.is-invalid]="show(\'total_docks\')">            <div class="invalid-feedback">A whole number from 1 to 100.</div>          </div>          <div class="col-6 col-md-3">            <label class="form-label">Zone</label>            <select class="form-select" formControlName="zone" [class.is-invalid]="show(\'zone\')">              <option value="">Choose…</option>              <option value="central">Central</option>              <option value="inner">Inner</option>              <option value="outer">Outer</option>            </select>            <div class="invalid-feedback">Please choose a zone.</div>          </div>        </div>        <div class="d-flex gap-2 mt-3">          <button type="submit" class="btn btn-success">{{ editingId() ? \'Save changes\' : \'Create station\' }}</button>          <button type="button" class="btn btn-outline-secondary" (click)="closeForm()">Cancel</button>        </div>      </form>    }      <form class="d-flex gap-2 mb-3" (submit)="$event.preventDefault(); search(searchBox.value)">      <input #searchBox class="form-control" placeholder="Search by name, area or postcode">      <button class="btn btn-outline-success">Search</button>    </form>      <div class="table-responsive">      <table class="table table-hover align-middle">        <thead class="table-light">          <tr>            <th>ID</th><th>Name</th><th>Zone</th>            <th class="text-end">Docked / total</th><th class="text-end">Available</th><th class="text-end">Actions</th>          </tr>        </thead>        <tbody>          @for (s of stations(); track s.station_id) {            <tr>              <td>{{ s.station_id }}</td>              <td>{{ s.name }}</td>              <td class="text-capitalize">{{ s.zone }}</td>              <td class="text-end">{{ s.bikes_docked }} / {{ s.total_docks }}</td>              <td class="text-end">{{ s.bikes_available }}</td>              <td class="text-end text-nowrap">                <button class="btn btn-outline-primary btn-sm me-1" (click)="startEdit(s)">Edit</button>                <button class="btn btn-outline-danger btn-sm" (click)="remove(s)">Delete</button>              </td>            </tr>          } @empty {            <tr><td colspan="6" class="text-muted">No stations found.</td></tr>          }        </tbody>      </table>    </div>      <div class="row">      <div class="col-4">        <button class="btn btn-success" (click)="previousPage()" [disabled]="page() === 1">Previous</button>      </div>      <div class="col-4 text-center align-self-center">Page {{ page() }} of {{ lastPage() }}</div>      <div class="col-4 text-end">        <button class="btn btn-success" (click)="nextPage()" [disabled]="page() === lastPage()">Next</button>      </div>    </div>  </div></div>'
+    var COMPONENTS = [{'name': 'AdminDashboard', 'selector': 'app-admin-dashboard'},{'name': 'AdminReviews', 'selector': 'app-admin-reviews'},{'name': 'App', 'selector': 'app-root'},{'name': 'BarChart', 'selector': 'app-bar-chart'},{'name': 'BookLater', 'selector': 'app-book-later'},{'name': 'Fault', 'selector': 'app-fault'},{'name': 'Faults', 'selector': 'app-faults'},{'name': 'Home', 'selector': 'app-home'},{'name': 'Login', 'selector': 'app-login'},{'name': 'ManageBikes', 'selector': 'app-manage-bikes'},{'name': 'ManageStations', 'selector': 'app-manage-stations'},{'name': 'MyBookings', 'selector': 'app-my-bookings'},{'name': 'MyRide', 'selector': 'app-my-ride'},{'name': 'Plans', 'selector': 'app-plans'},{'name': 'Profile', 'selector': 'app-profile'},{'name': 'Receipt', 'selector': 'app-receipt'},{'name': 'Register', 'selector': 'app-register'},{'name': 'ReportProblem', 'selector': 'app-report-problem'},{'name': 'RideHistory', 'selector': 'app-ride-history'},{'name': 'Station', 'selector': 'app-station'},{'name': 'StationMap', 'selector': 'app-station-map'},{'name': 'Stations', 'selector': 'app-stations'}];
+    var DIRECTIVES = [];
+    var ACTUAL_COMPONENT = {'name': 'ManageStations'};
+</script>
+<script src="../js/tree.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   </div><div class="search-results">
+    <div class="has-results">
+        <h1 class="search-results-title"><span class='search-results-count'></span> results matching "<span class='search-query'></span>"</h1>
+        <ul class="search-results-list"></ul>
+    </div>
+    <div class="no-results">
+        <h1 class="search-results-title">No results matching "<span class='search-query'></span>"</h1>
+    </div>
+</div>
+</div>
+               <!-- END CONTENT -->
+           </div>
+       </div>
+
+          <label class="dark-mode-switch">
+               <input type="checkbox">
+               <span class="slider">
+                    <svg class="slider-icon" viewBox="0 0 24 24" fill="none" height="20" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+               </span>
+          </label>
+
+       <script>
+            var COMPODOC_CURRENT_PAGE_DEPTH = 1;
+            var COMPODOC_CURRENT_PAGE_CONTEXT = 'component';
+            var COMPODOC_CURRENT_PAGE_URL = 'ManageStations.html';
+            var MAX_SEARCH_RESULTS = 15;
+       </script>
+
+       <script>
+               $darkModeToggleSwitchers = document.querySelectorAll('.dark-mode-switch input');
+               var updateDarkModeSwitchOffset = function () {
+                    var content = document.querySelector('.content');
+                    var scrollbarWidth = 0;
+
+                    if (content) {
+                         scrollbarWidth = Math.max(0, content.offsetWidth - content.clientWidth);
+                    }
+
+                    document.documentElement.style.setProperty(
+                         '--content-scrollbar-width',
+                         scrollbarWidth + 'px'
+                    );
+               };
+
+               updateDarkModeSwitchOffset();
+               requestAnimationFrame(updateDarkModeSwitchOffset);
+               window.addEventListener('resize', updateDarkModeSwitchOffset);
+
+               checkToggle(darkModeState);
+               if ($darkModeToggleSwitchers.length > 0) {
+                    for (var i = 0; i < $darkModeToggleSwitchers.length; i++) {
+                         $darkModeToggleSwitchers[i].addEventListener('change', function (event) {
+                              darkModeState = !darkModeState;
+                              toggleDarkMode(darkModeState);
+                         });
+                    }
+               }
+          </script>
+
+       <script src="../js/libs/custom-elements.min.js"></script>
+       <script src="../js/libs/lit-html.js"></script>
+
+       <script src="../js/menu-wc.js" defer></script>
+
+       <script src="../js/libs/bootstrap-native.js"></script>
+
+       <script src="../js/libs/es6-shim.min.js"></script>
+       <script src="../js/libs/EventDispatcher.js"></script>
+       <script src="../js/libs/promise.min.js"></script>
+
+       <script src="../js/compodoc.js"></script>
+
+       <script src="../js/tabs.js"></script>
+       <script src="../js/menu.js"></script>
+       <script src="../js/libs/clipboard.min.js"></script>
+       <script src="../js/libs/prism.js"></script>
+       <script src="../js/sourceCode.js"></script>
+          <script src="../js/search/search.js"></script>
+          <script src="../js/search/lunr.min.js"></script>
+          <script src="../js/search/search-lunr.js"></script>
+          <script src="../js/search/search_index.js"></script>
+       <script src="../js/lazy-load-graphs.js"></script>
+
+
+    </body>
+</html>
