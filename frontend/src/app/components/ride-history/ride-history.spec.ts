@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { RideHistory } from './ride-history';
 
@@ -8,7 +11,9 @@ describe('RideHistory', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RideHistory]
+      imports: [RideHistory],
+      // fake HTTP back end and an empty router, so the component can be created on its own
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
     })
     .compileComponents();
 

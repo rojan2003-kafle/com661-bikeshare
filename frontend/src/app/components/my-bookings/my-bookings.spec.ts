@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { MyBookings } from './my-bookings';
 
@@ -8,7 +11,9 @@ describe('MyBookings', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MyBookings]
+      imports: [MyBookings],
+      // fake HTTP back end and an empty router, so the component can be created on its own
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
     })
     .compileComponents();
 
