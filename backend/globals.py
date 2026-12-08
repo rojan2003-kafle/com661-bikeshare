@@ -4,7 +4,7 @@ from pymongo import MongoClient
 client = MongoClient("mongodb://127.0.0.1:27017", tz_aware=True)
 db = client.bikeshare          # the database we imported
 
-secret_key = "com661-bikeshare-secret"   # used to sign login tokens
+secret_key = "com661-bikeshare-secret-key-for-signing-login-tokens"   # used to sign login tokens
 
 # one variable per collection, so other files can just use globals.stations etc.
 users = db.users
