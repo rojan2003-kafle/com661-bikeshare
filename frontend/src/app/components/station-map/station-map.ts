@@ -112,9 +112,24 @@ export class StationMap {
     const [lat, lng] = await this.locate();
     this.map.setView([lat, lng], 15);
     this.stationData.getNearby(lat, lng).subscribe(response => {
-      this.nearby.set(response.stations);
-      setTimeout(() => this.map.invalidateSize());        // the map got narrower
+      if (response.stations.length) {
+        this.showNearby(response.stations, '');
+        return;
+      }
+      // nothing within 1.5 km: look further out, up to 10 km
+      this.stationData.getNearby(lat, lng, 10000).subscribe(wider => {
+        this.map.setView([lat, lng], 13);
+        this.showNearby(wider.stations, wider.stations.length
+          ? 'No stations with bikes within 1.5 km of you, so these are the nearest within 10 km.'
+          : 'No stations with bikes within 10 km of you.');
+      });
     });
+  }
+
+  showNearby(stations: any[], message: string) {
+    this.nearby.set(stations);
+    this.status.set(message);
+    setTimeout(() => this.map.invalidateSize());          // the map got narrower
   }
 
   // ---------- the way there ----------
