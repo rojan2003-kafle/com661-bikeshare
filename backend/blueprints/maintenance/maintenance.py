@@ -74,7 +74,7 @@ def open_faults():
         {"$addFields": {"station_name": {"$arrayElemAt": ["$st.name", 0]}, "note_count": {"$size": "$notes"}}},
         {"$project": {"_id": 0, "bike": 0, "st": 0, "notes": 0}},
         {"$facet": {
-            "data": [{"$sort": {"created_at": 1}}, {"$skip": page_start}, {"$limit": page_size}],
+            "data": [{"$sort": {"created_at": -1}}, {"$skip": page_start}, {"$limit": page_size}],   # newest first
             "total": [{"$count": "count"}],
         }},
     ]))[0]
